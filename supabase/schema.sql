@@ -36,6 +36,10 @@ language sql stable set search_path = public as $$
           and public.msp_negocio_de(p) = coalesce(auth.jwt() -> 'app_metadata' ->> 'neg', '#'))
 $$;
 
+-- permisos de tabla para usuarios con sesión (RLS decide qué filas). Sin sesión (anon): nada.
+grant select, insert, update, delete on public.docs to authenticated;
+revoke all on public.docs from anon;
+
 alter table public.docs enable row level security;
 
 drop policy if exists docs_select on public.docs;
