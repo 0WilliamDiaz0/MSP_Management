@@ -43,14 +43,6 @@ Las contraseñas viven solo en Supabase Auth. El repo no contiene ninguna.
 **Opción B · con script:** `npm install`, copia `.env.example` a `.env`, y `node --env-file=.env scripts/crear-usuarios.mjs`.
 El script te pide cada contraseña al ejecutarlo; no las guarda en ningún archivo del repo.
 
-En la app se escribe el usuario corto (MSPM, DISTJAN…); por dentro se usa `usuario@mspm.app`.
-
-| Usuario | Acceso |
-|---|---|
-| MSPM | master: todos los negocios |
-| DISTJAN | solo DISTRIBUIDORA JAN (`n-franco-pacheco-pkx`) |
-| AVROD | solo AVICOLA RODRIGUEZ (`n-jenrry-alava-o46`) |
-| AVPICO | solo AVICOLA PICO DE ORO (`n-kevin-melgarejo`) |
 
 Para cambiar una contraseña: Authentication → Users → el usuario → *Send password recovery* o *Update password*.
 Las reglas RLS hacen cumplir los permisos en el servidor.
