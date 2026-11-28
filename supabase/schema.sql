@@ -39,6 +39,8 @@ $$;
 -- permisos de tabla para usuarios con sesión (RLS decide qué filas). Sin sesión (anon): nada.
 grant select, insert, update, delete on public.docs to authenticated;
 revoke all on public.docs from anon;
+grant usage on schema public to authenticated;
+grant execute on function public.msp_puede(text), public.msp_negocio_de(text) to authenticated;
 
 alter table public.docs enable row level security;
 
