@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+!.env.example
+msp-export-*.json
+.vercel
+.DS_Store

@@ -1,0 +1,15 @@
+{
+  "name": "msp-management",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MSP Management · ERP para negocios avícolas (pesaje, kardex, cuentas por cobrar, proveedores, gastos, reportes)",
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes serve public -l 3000",
+    "usuarios": "node scripts/crear-usuarios.mjs",
+    "importar": "node scripts/importar.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4"
+  }
+}

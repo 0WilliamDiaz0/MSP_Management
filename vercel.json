@@ -1,0 +1,9 @@
+{
+  "outputDirectory": "public",
+  "buildCommand": null,
+  "installCommand": null,
+  "cleanUrls": true,
+  "headers": [
+    { "source": "/(.*)", "headers": [ { "key": "X-Content-Type-Options", "value": "nosniff" } ] }
+  ]
+}
