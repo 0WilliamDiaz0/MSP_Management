@@ -205,6 +205,7 @@ label.chk input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
 .tk .tk-th th{font:800 15px/1.3 Arial,Helvetica,sans-serif;color:#111;text-transform:none;letter-spacing:0;background:none;border-top:2px solid #111;border-bottom:2px solid #111}
 .tk .tk-tot td{border-top:2px solid #111;border-bottom:2px solid #111}
 .tk .tk-row td{border-bottom:2px solid #111;font-size:16px}.tk .tk-row td:first-child{font-weight:800}
+.tk .tk-sp td{border-top:2px solid #111}
 .tk .tk-pg td{font-size:13px;color:#333;padding:1px 10px}
 .tk .tk-act td{padding:6px;border:0}
 .kx-export.tkm{min-width:0;width:max-content}
@@ -215,6 +216,45 @@ label.chk input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
 .kx-export .kx-wrap{overflow:visible;border:0}
 .kx-export .exp-head{display:flex;justify-content:space-between;gap:20px;font-size:14px;color:#5B6773;margin-bottom:8px;font-weight:600}
 .kx-export .hint{color:#5B6773}
+/* kardex estado de cuenta: hoja clara (igual en tema oscuro, como el documento que se envía) */
+.ec{--ec-navy:#1B2A4A;--ec-gold:#D9A23A;--ec-ink:#1B2A4A;--ec-mut:#6B7685;--ec-line:#E3E7ED;--ec-band:#F3F5F8;--ec-red:#A3243B;--ec-green:#3E8E5A;
+  background:#FFFFFF;color:var(--ec-ink);border:1px solid var(--ec-line);border-radius:12px;overflow:hidden;color-scheme:light}
+.ec-top{display:flex;align-items:center;gap:20px;padding:20px 24px;flex-wrap:wrap}
+.ec-logo{width:110px;height:110px;object-fit:contain;flex:0 0 auto;image-rendering:auto}
+.ec-tit{flex:1 1 260px;min-width:0}
+.ec-neg{font-size:26px;font-weight:800;letter-spacing:.01em;line-height:1.1}
+.ec-sub{font-size:12.5px;color:var(--ec-mut);letter-spacing:.06em;margin-top:2px}
+.ec-meta{display:flex;gap:28px;margin-top:12px;flex-wrap:wrap}
+.ec-meta span{display:block;font-size:13px;color:var(--ec-mut)}
+.ec-meta b{display:block;font-size:17px;font-weight:700;margin-top:2px}
+.ec-pagar{background:var(--ec-navy);color:#FFFFFF;border-radius:8px;padding:12px 18px;text-align:right;margin-left:auto}
+.ec-pagar span{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--ec-gold)}
+.ec-pagar b{display:block;font-family:var(--f-mono);font-size:26px;font-weight:700;white-space:nowrap}
+.ec-scroll{overflow-x:auto;border-top:3px solid var(--ec-gold)}
+.ec-t{border-collapse:collapse;width:100%;min-width:980px;font-size:13.5px}
+.ec-t th{background:var(--ec-navy);color:#FFFFFF;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;padding:12px 8px;text-align:right;white-space:nowrap}
+.ec-t th.l,.ec-t td.l{text-align:left}.ec-t th.c,.ec-t td.c{text-align:center}
+.ec-t td{padding:10px 8px;text-align:right;vertical-align:top;white-space:nowrap;font-family:var(--f-mono);border-bottom:1px solid var(--ec-line)}
+.ec-t td.ec-fecha{text-align:left;font-family:inherit;font-weight:700}
+.ec-tag{display:inline-block;background:#F4E6C8;color:#7A5A1E;font-family:var(--f-body,inherit);font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.02em}
+.ec-bruto b{font-weight:500}
+.ec-pesadas{display:grid;grid-template-columns:repeat(2,auto);justify-content:end;column-gap:10px;row-gap:1px;margin-top:4px;font-size:11.5px;color:var(--ec-mut)}
+.ec-precio{font-weight:700}
+.ec-t td.ec-acta{font-family:inherit}
+.ec-acta b{display:block;font-family:var(--f-mono);font-weight:500;color:var(--ec-green);font-size:14px}
+.ec-pagos{margin-top:3px;font-size:11.5px;color:var(--ec-mut);line-height:1.55}
+.ec-x{border:0;background:none;color:var(--ec-mut);padding:0 0 0 6px;font-size:12px;cursor:pointer}
+.ec-x:hover{color:var(--ec-red)}
+.ec-sal small{display:block;font-family:var(--f-body,inherit);font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--ec-mut);margin-bottom:2px}
+.ec-sal b{display:block;font-weight:700}
+.ec-sal.ant b{color:var(--ec-ink)}
+.ec-sal.tot b{color:var(--ec-red);font-size:15px}
+.ec-t tr.ec-ant td{background:var(--ec-band);padding:7px 10px}
+.ec-t tfoot td{background:var(--ec-band);font-weight:700;border-bottom:0}
+.ec-t tfoot td.l{font-family:inherit}
+.ec-t td.empty{text-align:center;font-family:inherit;color:var(--ec-mut);padding:24px}
+.kx-export:has(.ec){min-width:0;width:1100px}
+.kx-export .ec-scroll{overflow:visible}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .merma-n{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
@@ -560,12 +600,14 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true}={}){
     d.desp.forEach((x,i)=>{const env=num(x.envases),tu=env?num(x.tara)/env:0;
       const ps=(x.pesadas&&x.pesadas.length?x.pesadas:[{envases:x.envases,bruto:x.bruto}]).map(q=>({e:num(q.envases),b:num(q.bruto),t:q.tara!=null?r2(num(q.tara)):r2(num(q.envases)*tu)}));
       const ult=i===d.desp.length-1, ac=ult?d.acuenta:0, tot=r2(s+num(x.importe)-ac);
+      /* negocio con "ticket sin pesadas": sin tabla de jabas/bandejas, peso bruto y tara; primero P. Neto y luego Devolución */
       tks.push(`<div class="tk-box"><table class="tk"><tbody class="day">${head(d.fecha,PROD[x.producto].toUpperCase())}
-        <tr class="tk-th"><th>${ENV[x.producto]==='bandeja'?'Bandejas':'Jabas'}</th><th>Peso Bruto</th><th>Peso Tara</th></tr>
+        ${S.config.ticketSinPesadas?`<tr class="tk-row tk-sp"><td colspan="2">P. Neto</td><td>${N(x.neto)}</td></tr>
+        <tr class="tk-row"><td colspan="2">Devolución</td><td>${N(x.dev)}</td></tr>`:`<tr class="tk-th"><th>${ENV[x.producto]==='bandeja'?'Bandejas':'Jabas'}</th><th>Peso Bruto</th><th>Peso Tara</th></tr>
         ${ps.map(q=>`<tr><td>${q.e}</td><td>${N(q.b)}</td><td>${N(q.t)}</td></tr>`).join('')}
         <tr class="tk-tot"><td>${env}</td><td>${N(x.bruto)}</td><td>${N(x.tara)}</td></tr>
         <tr><td colspan="2" style="font-weight:800">Devolución</td><td>${N(x.dev)}</td></tr>
-        <tr class="tk-row"><td colspan="2">P. Neto</td><td>${N(x.neto)}</td></tr>
+        <tr class="tk-row"><td colspan="2">P. Neto</td><td>${N(x.neto)}</td></tr>`}
         ${fila('Precio',N(x.precio))}${fila('Monto a Pagar',N(x.importe))}${fila('Saldo',N(s),'tk-sa')}
         ${ac?fila('A cuenta','− '+N(ac))+pagos.map(p=>`<tr class="tk-pg"><td colspan="2" style="text-align:left">${esc(p.medio)}${p.ref?' #op '+esc(p.ref):''}</td><td>${N(p.monto)}${edit?` <button class="xs" data-del="pagos:${p.id}" title="Anular pago">✕</button>`:''}</td></tr>`).join(''):''}
         ${fila('Saldo total',N(tot),'tk-st')}
@@ -578,7 +620,40 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true}={}){
   const foot=days.length&&totales&&days.length>1?`<table class="tk"><tfoot><tr><td colspan="3" class="tk-neg" style="font-size:17px">Totales del periodo</td></tr>${fila('Saldo anterior',N(days[0].anterior))}${fila('Kg netos',N(kg))}${fila('Monto despachado',N(tv))}${fila('A cuenta','− '+N(tp))}${fila('Saldo total',N(days[days.length-1].total),'tk-st')}</tfoot></table>`:'';
   return `<div class="kx-wrap" style="border:0;background:none"><div class="tk-list">${tks.join('')||`<div class="empty">Sin movimientos entre el ${fdate(desde)} y el ${fdate(hasta)}.${saldoPrev?` Saldo a esa fecha: ${S$(saldoPrev)}.`:''}</div>`}${foot}</div></div>`;
 }
+/* kardex "estado de cuenta" (por negocio, bandera S.config.kardexEstado): encabezado con logo, negocio, cliente, periodo y saldo a pagar;
+   una franja de SALDO ANTERIOR antes de cada día y SALDO TOTAL del día en la última columna */
+const fCortaKx=f=>{const d=new Date(f+'T12:00:00'),[y,m,dd]=f.split('-');return `${['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()]} ${dd}/${m}/${y.slice(2)}`};
+const fPerKx=f=>{const[y,m,d]=f.split('-');return `${d}/${m}/${y.slice(2)}`};
+function kardexEstado(cid,desde,hasta,{edit=true,totales=true}={}){
+  const c=S.clientes[cid]; const all=diasKardex(cid); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
+  const antes=all.filter(d=>d.fecha<desde); const saldoPrev=antes.length?antes[antes.length-1].total:0;
+  const N=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const P=v=>(+num(v).toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
+  const ST=sinTaraKx(c,all); const NC=ST?10:11;
+  const neg=esc(NEGS[NEG]?.negocio||S.config.negocio||NEGS[NEG]?.nombre||'MSP Management');
+  const ini=desde<'2001'?(days[0]?.fecha||hasta):desde;
+  const aPagar=days.length?days[days.length-1].total:saldoPrev;
+  const head=`<div class="ec-top">${S.config.logo?`<img class="ec-logo" src="${S.config.logo}" alt="Logo">`:''}<div class="ec-tit"><div class="ec-neg">${neg}</div><div class="ec-sub">ESTADO DE CUENTA</div>
+    <div class="ec-meta"><div><span>Cliente</span><b>${esc(c.nombre)}</b></div><div><span>Periodo</span><b>${fPerKx(ini)} al ${fPerKx(hasta)}</b></div></div></div>
+    <div class="ec-pagar"><span>SALDO A PAGAR</span><b>S/ ${N(aPagar)}</b></div></div>`;
+  const thead=`<thead><tr><th class="l">Fecha</th><th class="c">Producto</th><th>${lblKx(days.length===1?days[0]:null,c).replace('#','')}</th><th>Peso bruto</th>${ST?'':'<th>Tara</th>'}<th>Dev.</th><th>Neto kg</th><th>Precio</th><th>Importe</th><th>A cuenta</th><th></th></tr></thead>`;
+  const sal=(lbl,v,cls,rs=1)=>`<td class="ec-sal ${cls}"${rs>1?` rowspan="${rs}"`:''}><small>${lbl}</small><b>${N(v)}</b></td>`;
+  const body=days.map(d=>{const n=Math.max(1,d.desp.length),rows=[];
+    const pagos=d.pagos.map(p=>`<div>${esc(p.medio)}${p.ref?' · #op '+esc(p.ref):''} · ${N(p.monto)}${edit?`<button class="ec-x" data-del="pagos:${p.id}" title="Anular pago" aria-label="Anular pago">✕</button>`:''}</div>`).join('');
+    const fin=`<td class="ec-acta" rowspan="${n}">${d.acuenta?`<b>${N(d.acuenta)}</b>`:''}${pagos?`<div class="ec-pagos">${pagos}</div>`:''}</td>${sal('SALDO TOTAL',d.total,'tot',n)}`;
+    const fecha=`<td class="ec-fecha" rowspan="${n}">${fCortaKx(d.fecha)}${ej(d.desp[0])}</td>`;
+    if(!d.desp.length)rows.push(`<tr class="ec-row">${fecha}<td class="c"><span class="ec-tag">${d.solo?'SALDO INICIAL':'SOLO PAGO'}</span></td><td></td><td></td>${ST?'':'<td></td>'}<td></td><td></td><td></td><td></td>${fin}</tr>`);
+    else d.desp.forEach((x,i)=>{const ps=(x.pesadas||[]).map(p=>`<span>${P(p.bruto)}</span>`).join('');
+      rows.push(`<tr class="ec-row">${i===0?fecha:''}<td class="c"><span class="ec-tag">${esc(PRODN(x).toUpperCase())}</span></td><td>${cantKx(x)}</td>
+        <td class="ec-bruto"><b>${P(x.bruto)}</b>${ps?`<div class="ec-pesadas">${ps}</div>`:''}</td>${ST?'':`<td>${P(x.tara)}</td>`}<td>${num(x.dev)?P(x.dev):''}</td><td>${P(x.neto)}</td><td class="ec-precio">${N(x.precio)}</td><td>${N(x.importe)}</td>${i===0?fin:''}</tr>`)});
+    return `<tbody class="day"><tr class="ec-ant"><td colspan="${NC-1}"></td>${sal('SALDO ANTERIOR',d.anterior,'ant')}</tr>${rows.join('')}</tbody>`}).join('');
+  const kg=days.reduce((a,d)=>a+d.desp.reduce((b,x)=>b+num(x.neto),0),0),jb=days.reduce((a,d)=>a+d.desp.reduce((b,x)=>b+cantKx(x),0),0),tv=days.reduce((a,d)=>a+d.importe,0),tp=days.reduce((a,d)=>a+d.acuenta,0);
+  const foot=days.length&&totales?`<tfoot><tr><td class="l" colspan="2">Totales del periodo</td><td>${jb}</td><td></td>${ST?'':'<td></td>'}<td></td><td>${P(kg)}</td><td></td><td>${N(tv)}</td><td class="ec-acta"><b>${N(tp)}</b></td>${sal('SALDO TOTAL',aPagar,'tot')}</tr></tfoot>`:'';
+  const vacio=`<tbody class="day"><tr><td colspan="${NC}" class="empty">Sin movimientos entre el ${fdate(desde<'2001'?ini:desde)} y el ${fdate(hasta)}.${saldoPrev?` Saldo a esa fecha: ${S$(saldoPrev)}.`:''}</td></tr></tbody>`;
+  return `<div class="ec">${head}<div class="ec-scroll"><table class="ec-t">${thead}${body||vacio}${foot}</table></div></div>`;
+}
 function kardexPlanilla(cid,desde,hasta,{edit=true,totales=true}={}){
+  if(S.config.kardexEstado)return kardexEstado(cid,desde,hasta,{edit,totales});
   if(S.config.kardexTicket)return kardexTicket(cid,desde,hasta,{edit,totales});
   if(S.config.kardexSimple)return kardexSimple(cid,desde,hasta,{edit,totales});
   const c=S.clientes[cid]; const all=diasKardex(cid); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
@@ -1435,8 +1510,8 @@ const LIB_H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2can
 function trabajando(msg){const r=$('#modal-root');r.innerHTML=`<div class="modal-bg" style="z-index:45"><div class="modal" style="max-width:320px;align-items:center;text-align:center"><div class="spin"></div><p style="margin:0">${esc(msg)}</p></div></div>`;return ()=>{r.innerHTML=''}}
 async function renderKardex(cid,desde,hasta,totales){
   await cargarLib(LIB_H2C);
-  const c=S.clientes[cid]; const box=document.createElement('div'); box.className='kx-export'+(S.config.kardexTicket?' tkm':'');
-  box.innerHTML=`<div class="exp-head"><span style="margin-left:auto">Estado de cuenta del ${fdate(desde<'2001'?(diasKardex(cid)[0]?.fecha||desde):desde)} al ${fdate(hasta)}</span></div>`+kardexPlanilla(cid,desde,hasta,{edit:false,totales});
+  const c=S.clientes[cid]; const box=document.createElement('div'); box.className='kx-export'+(S.config.kardexTicket&&!S.config.kardexEstado?' tkm':'');
+  box.innerHTML=(S.config.kardexEstado?'':`<div class="exp-head"><span style="margin-left:auto">Estado de cuenta del ${fdate(desde<'2001'?(diasKardex(cid)[0]?.fecha||desde):desde)} al ${fdate(hasta)}</span></div>`)+kardexPlanilla(cid,desde,hasta,{edit:false,totales});
   document.body.appendChild(box);
   try{ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
     const SC=2; const canvas=await window.html2canvas(box,{scale:SC,backgroundColor:'#ffffff',logging:false,windowWidth:box.scrollWidth+40});
@@ -2196,6 +2271,7 @@ V.ajustes={
       <div class="row"><label class="f">Nombre del negocio<input name="negocio" id="a-neg"></label><label class="f">Dueño del negocio<input name="dueno" id="a-due"></label></div>
       <div class="row" ${S.config.pesajeTaraEditable?'hidden':''}><label class="f">Tara de jaba vacía (kg)<input class="num" name="taraJaba" id="a-tj" inputmode="decimal"></label><label class="f" ${S.config.ocultarTaraPesaje?'hidden':''}>Tara de bandeja vacía (kg)<input class="num" name="taraBandeja" id="a-tb" inputmode="decimal"></label><label class="f" ${S.config.ocultarTaraPesaje?'hidden':''}>Merma por pollo (kg)<input class="num" name="factorMerma" id="a-fm" inputmode="decimal"></label></div>
       <label class="chk"><input type="checkbox" name="kardexSimple" id="a-ks"> Kardex simple: solo fecha, peso neto, precio, importe del día, saldo anterior, a cuenta y saldo total</label>
+      <label class="chk"><input type="checkbox" name="kardexEstado" id="a-ke"> Kardex estado de cuenta: encabezado con logo y saldo a pagar, saldo anterior y saldo total por día</label>
       <label class="chk"><input type="checkbox" name="ocultarPollos" id="a-op"> Ocultar el número de pollos en el kardex de los clientes de beneficiado</label>
       <label class="chk"><input type="checkbox" name="ocultarSubtotal" id="a-os"> Ocultar "Sub total del día" en el kardex de los clientes</label>
       <div class="row" style="align-items:center;gap:10px"><span>Marca de agua del kardex (logo)</span><img id="a-logo-img" alt="" style="height:44px;display:none;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px"><label class="btn sm" style="cursor:pointer">Subir logo<input type="file" id="a-logo" accept="image/*" hidden></label><button type="button" class="sm" id="a-logo-x">Quitar</button></div>
@@ -2203,13 +2279,13 @@ V.ajustes={
       <div><button class="pri" type="submit">Guardar ajustes</button></div></form>
     <div class="panel" style="max-width:640px"><h2>Datos de ejemplo</h2><p class="muted" style="margin:0" id="a-ejtxt"></p><div><button id="a-ej">Borrar datos de ejemplo</button></div></div>`;
     const f=$('#a-form',el);f.negocio.value=NEGS[NEG]?.negocio||'';f.dueno.value=NEGS[NEG]?.nombre||'';f.taraJaba.value=S.config.taraJaba;f.taraBandeja.value=S.config.taraBandeja;f.factorMerma.value=S.config.factorMerma??0.2;f.ocultarSubtotal.checked=!!S.config.ocultarSubtotal;{const li=$('#a-logo-img',el);li.src=S.config.logo||'';li.style.display=S.config.logo?'':'none';
-      $('#a-logo',el).onchange=e=>{const fl=e.target.files[0];if(!fl)return;const im=new Image();im.onload=async()=>{const sc=Math.min(1,160/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);
+      $('#a-logo',el).onchange=e=>{const fl=e.target.files[0];if(!fl)return;const im=new Image();im.onload=async()=>{const sc=Math.min(1,480/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);
         const d=x.getImageData(0,0,cv.width,cv.height),px=d.data;for(let i=0;i<px.length;i+=4){const m=Math.max(px[i],px[i+1],px[i+2]);const a=Math.max(0,Math.min(1,(m-28)/62));if(a<1){px[i+3]=Math.round(px[i+3]*a);if(a>0){px[i]=Math.min(255,px[i]/a);px[i+1]=Math.min(255,px[i+1]/a);px[i+2]=Math.min(255,px[i+2]/a)}}}x.putImageData(d,0,0);
         await saveConfig({...S.config,logo:cv.toDataURL('image/png')});li.src=S.config.logo;li.style.display='';toast('Logo guardado (sin fondo negro)')};im.src=URL.createObjectURL(fl);e.target.value=''};
-      $('#a-logo-x',el).onclick=async()=>{const c={...S.config};delete c.logo;await saveConfig({...c,logo:''});li.style.display='none';toast('Logo quitado')}}f.ocultarPollos.checked=!!S.config.ocultarPollos;f.kardexSimple.checked=!!S.config.kardexSimple;
+      $('#a-logo-x',el).onclick=async()=>{const c={...S.config};delete c.logo;await saveConfig({...c,logo:''});li.style.display='none';toast('Logo quitado')}}f.ocultarPollos.checked=!!S.config.ocultarPollos;f.kardexSimple.checked=!!S.config.kardexSimple;f.kardexEstado.checked=!!S.config.kardexEstado;
     f.onsubmit=async e=>{e.preventDefault();const ng=f.negocio.value.trim().toUpperCase(),du=f.dueno.value.trim().toUpperCase()||NEGS[NEG]?.nombre||'';
       try{if(db)await db.collection('negocios').doc(NEG).set({...strip(NEGS[NEG]||{}),nombre:du,negocio:ng});else{NEGS[NEG]={...NEGS[NEG],nombre:du,negocio:ng};refresh()}}catch(err){toast(errMsg(err));return}
-      saveConfig({...S.config,negocio:ng||du,taraJaba:num(f.taraJaba.value),taraBandeja:num(f.taraBandeja.value),factorMerma:num(f.factorMerma.value),ocultarPollos:f.ocultarPollos.checked,ocultarSubtotal:f.ocultarSubtotal.checked,kardexSimple:f.kardexSimple.checked})};
+      saveConfig({...S.config,negocio:ng||du,taraJaba:num(f.taraJaba.value),taraBandeja:num(f.taraBandeja.value),factorMerma:num(f.factorMerma.value),ocultarPollos:f.ocultarPollos.checked,ocultarSubtotal:f.ocultarSubtotal.checked,kardexSimple:f.kardexSimple.checked,kardexEstado:f.kardexEstado.checked})};
     $('#a-ej',el).onclick=async()=>{const n=contarEj();if(!n){toast('No hay datos de ejemplo');return}
       if(!await confirmar('Borrar datos de ejemplo',`Se eliminarán ${n} registros marcados como ejemplo. Tus datos reales no se tocan.`,'Borrar'))return;
       for(const c of COLS)for(const x of list(c))if(x.ejemplo)await del(c,x.id);toast('Datos de ejemplo eliminados')};

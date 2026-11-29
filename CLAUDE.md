@@ -15,8 +15,8 @@ CSS + HTML + un `<script>` grande). No hay framework ni build.
 ## Negocios actuales
 | id | negocio | dueño | particularidades (S.config) |
 |---|---|---|---|
-| n-kevin-melgarejo | AVICOLA PICO DE ORO | KEVIN MELGAREJO | vivo + beneficiado; ganancia = (precio − costo puesto en local) × kg |
-| n-jenrry-alava-o46 | AVICOLA RODRIGUEZ | JENRRY ALAVA | soloProd beneficiado, compraModo pesadas, gananciaSimple (sobrantes/repesaje), kardexSimple, ocultarPollos, soloLimpio, ocultarTaraPesaje, pesajeSinAves, gastosFijos |
+| n-kevin-melgarejo | AVICOLA PICO DE ORO | KEVIN MELGAREJO | vivo + beneficiado; ganancia = (precio − costo puesto en local) × kg; kardexEstado (kardex tipo estado de cuenta: encabezado con logo y saldo a pagar, saldo anterior / saldo total por día) |
+| n-jenrry-alava-o46 | AVICOLA RODRIGUEZ | JENRRY ALAVA | soloProd beneficiado, compraModo pesadas, gananciaSimple (sobrantes/repesaje), kardexSimple, ocultarPollos, soloLimpio, ocultarTaraPesaje, pesajeSinAves, gastosFijos, kardexTicket + ticketSinPesadas (ticket sin tabla de jabas/bruto/tara; P. Neto antes que Devolución) |
 | n-franco-pacheco-pkx | DISTRIBUIDORA JAN | FRANCO PACHECO | como Jenrry + kardexTicket (kardex tipo ticket), logo (marca de agua), rucKardex, pesajeTaraEditable |
 
 ## Arquitectura del script
