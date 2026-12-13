@@ -13,6 +13,10 @@ update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb
   where email = 'avrod@mspm.app';     -- AVICOLA RODRIGUEZ
 update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"rol":"negocio","neg":"n-kevin-melgarejo"}'::jsonb
   where email = 'avpico@mspm.app';    -- AVICOLA PICO DE ORO
+update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"rol":"negocio","neg":"n-ethel-cadillo-ro6"}'::jsonb
+  where email = 'avizeva@mspm.app';   -- AVICOLA ZEVALLOS (desde 13/12/2026)
+update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"rol":"negocio","neg":"n-luis-valladares-slw"}'::jsonb
+  where email = 'aaromv@mspm.app';    -- DISTRIBUIDORA AAROM V. (desde 13/12/2026)
 
 -- comprobar
 select email, raw_app_meta_data from auth.users order by email;
