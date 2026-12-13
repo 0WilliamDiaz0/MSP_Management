@@ -4,7 +4,7 @@ Guía para trabajar este repo con Claude Code. Idioma de la interfaz y de las re
 
 ## Qué es
 ERP de una sola página para negocios avícolas peruanos. El dueño (usuario MSPM) administra varios negocios;
-cada negocio tiene su propio usuario. Todo el código de la app está en `public/index.html` (~260 KB:
+cada negocio puede tener su propio usuario. Todo el código de la app está en `public/index.html` (~290 KB:
 CSS + HTML + un `<script>` grande). No hay framework ni build.
 
 ## Regla de negocio para cambios
@@ -12,12 +12,20 @@ CSS + HTML + un `<script>` grande). No hay framework ni build.
 - Si el dueño dice **"SOLO en <negocio>"** (o lo pide para un negocio concreto), se hace con una **bandera en
   `S.config`** de ese negocio (documento `negocios/<id>/ajustes/general`), nunca con `if (negocio === ...)`.
 
-## Negocios actuales
-| id | negocio | dueño | particularidades (S.config) |
-|---|---|---|---|
-| n-kevin-melgarejo | AVICOLA PICO DE ORO | KEVIN MELGAREJO | vivo + beneficiado; ganancia = (precio − costo puesto en local) × kg; kardexEstado (kardex tipo estado de cuenta: encabezado con logo y saldo a pagar, saldo anterior / saldo total por día) |
-| n-jenrry-alava-o46 | AVICOLA RODRIGUEZ | JENRRY ALAVA | soloProd beneficiado, compraModo pesadas, gananciaSimple (sobrantes/repesaje), kardexSimple, ocultarPollos, soloLimpio, ocultarTaraPesaje, pesajeSinAves, gastosFijos, kardexTicket + ticketSinPesadas (ticket sin tabla de jabas/bruto/tara; P. Neto antes que Devolución) |
-| n-franco-pacheco-pkx | DISTRIBUIDORA JAN | FRANCO PACHECO | como Jenrry + kardexTicket (kardex tipo ticket), logo (marca de agua), rucKardex, pesajeTaraEditable |
+## Negocios actuales (revisado en Supabase el 13/12/2026)
+| id | negocio | dueño | usuario | particularidades (S.config) |
+|---|---|---|---|---|
+| n-kevin-melgarejo | AVICOLA PICO DE ORO | KEVIN MELGAREJO | avpico | vivo + beneficiado; compraModo neto; taraBandeja 4.8; gastosFijos; ganancia = (precio − costo puesto en local) × kg; **kardexEstado** + logo (gallo, arriba a la izquierda del estado de cuenta) |
+| n-jenrry-alava-o46 | AVICOLA RODRIGUEZ | JENRRY ALAVA | avrod | soloProd beneficiado, soloLimpio, compraModo pesadas, gananciaSimple (sobrantes/repesaje), ocultarPollos, ocultarTaraPesaje, pesajeSinAves, gastosFijos, kardexSimple, **kardexTicket + ticketSinPesadas** (ticket sin tabla de jabas/bruto/tara; P. Neto antes que Devolución), logo (gallo como marca de agua) |
+| n-franco-pacheco-pkx | DISTRIBUIDORA JAN | FRANCO PACHECO | distjan | como Rodríguez pero con **kardexTicket** completo (con pesadas), logo (marca de agua), rucKardex, pesajeTaraEditable; sin ocultarTaraPesaje |
+| n-luis-valladares-slw | DISTRIBUIDORA AAROM V. | LUIS VALLADARES | — (solo MSPM) | desde 08/12/2026; subBenef merma, compraModo pesadas, taraJaba 5.5, taraBandeja 3, **kardexEstado** (sin logo); **factoresMerma [0.2, 0.35]** (selector de merma por pollo en Pesaje); **clientesTodos** (cualquier cliente compra vivo o beneficiado); **gananciaSimple** (venta − compras − gastos con sobrante, sin costo puesto en local); **prods [vivo, beneficiado, gallina] + gallinaSimple** (gallina = n° de gallinas en `aves` + merma por gallina escrita a mano + peso bruto; neto = bruto + merma × gallinas, sin tara) |
+| n-ethel-cadillo-ro6 | AVICOLA ZEVALLOS | ETHEL CADILLO | — (solo MSPM) | desde 12/12/2026; subBenef merma, compraModo pesadas, gastosFijos, **kardexEstado** (sin logo); **gananciaSimple** (como Rodríguez: venta − compras − gastos con sobrante, sin costo puesto en local); **clientesTodos** (cualquier cliente compra cualquier producto, sin separar por tipo); **ocultarTarasAjustes** (Ajustes sin tara de jaba/bandeja ni merma por pollo; se ponen al pesar); **factoresMerma [0.2, 0.35]** (en beneficiado + merma se elige 0.20 o 0.35 kg por pollo); **prods [beneficiado, huevo]** (sin pollo vivo; huevo = n° de huevos en `envases`/`huevos` + peso neto, sin tara ni devolución; tipo rosado o pardo en `sub`) |
+
+- Los negocios se crean desde la app (usuario MSPM); un negocio sin usuario propio solo lo abre MSPM.
+- Para darle usuario a un negocio: crear el usuario en Supabase (Authentication → Users) y asignarle
+  `app_metadata` `{"rol":"negocio","neg":"<id>"}` (ver `supabase/usuarios.sql`). Las contraseñas las pone el dueño, nunca Claude.
+- El logo de un negocio (`S.config.logo`) se guarda en sus ajustes como data URL (WebP o PNG); se usa como marca de
+  agua del kardex ticket/planilla y como logo del encabezado en kardexEstado.
 
 ## Arquitectura del script
 - Estado en memoria: `S` = `{clientes, despachos, pagos, proveedores, compras, pagosprov, gastos, precios, config}`;
@@ -27,10 +35,13 @@ CSS + HTML + un `<script>` grande). No hay framework ni build.
   `mount(el)` (una vez) y `refresh(el)` (en cada cambio). Navegación: `go(vista, arg)`; repintado: `refresh()`.
 - Fecha de trabajo global: `WD` / `setWD()`.
 - Precios: base del día en `precios/<fecha>` + diferencial por cliente (`c.difs[prod]`); `precioCliente(cid,prod,fecha)`.
-- Kardex: `diasKardex(cid)` arma los días con saldo anterior, importe, a cuenta y saldo total;
-  `kardexPlanilla` / `kardexSimple` / `kardexTicket` lo pintan. Imagen con html2canvas, PDF con jsPDF.
+- Kardex: `diasKardex(cid)` arma los días con saldo anterior, importe, a cuenta y saldo total.
+  `kardexPlanilla` decide el formato según banderas: `kardexEstado` → `kardexEstado()` (estado de cuenta),
+  `kardexTicket` → `kardexTicket()` (con `ticketSinPesadas` oculta las pesadas), `kardexSimple` → `kardexSimple()`,
+  si no, la planilla de colores. Imagen con html2canvas (`renderKardex`), PDF con jsPDF.
 - Ganancia: `costoLocal(F)` + `gananciaHTML` (Kevin) o `gananciaSimpleDatos/HTML` (sobrante/repesaje).
-- Productos: `PROD`, `ENV`, `PRODC`; productos del negocio `prodsNeg()`; `nombreBenef` renombra el beneficiado.
+- Productos: `PROD`, `ENV`, `PRODC` (vivo, beneficiado, gallina, huevo); productos del negocio `prodsNeg()` (`S.config.prods`); `nombreBenef` renombra el beneficiado.
+  Merma por pollo: `factorMerma` o, si hay `S.config.factoresMerma`, un selector en Pesaje y en Editar despacho (`fmPesaje()`).
 - Sesión: Supabase Auth (`window.mspSupabase`); el rol/negocio está en `app_metadata` (ver `supabase/usuarios.sql`). **Nunca** pongas contraseñas ni hashes en el repo (`USERS` queda vacío aquí; solo la versión dentro de Claude lo usa). Usuario de negocio
   queda fijo en su negocio (`SES.neg`).
 
@@ -41,8 +52,13 @@ CSS + HTML + un `<script>` grande). No hay framework ni build.
 - Seguridad real: RLS en `supabase/schema.sql` (`app_metadata.rol` y `app_metadata.neg` del usuario).
 
 ## Probar
-`npm run dev` y abrir http://localhost:3000. Para pruebas automáticas sirve Playwright cargando `public/index.html`
+`npm run dev` y abrir http://localhost:3000 (o el servidor `msp-dev` de `.claude/launch.json`).
+Los scripts con la `service_role key` se corren con `node --env-file=.env …` (`.env` está en `.gitignore`). Para pruebas automáticas sirve Playwright cargando `public/index.html`
 con un `window.claude` falso (ver ejemplos en el historial) o contra un proyecto Supabase de prueba.
+
+## Versión dentro de Claude
+Existe una versión publicada como artifact de Claude ("MSP Management"). Usa la base de datos de Claude (no Supabase)
+y lleva `USERS` con hashes: no se copia al repo. Sus datos no se sincronizan con Supabase/Vercel.
 
 ## Pendientes conocidos
 - Al abrir un negocio se carga todo su historial; con años de datos conviene cargar solo los últimos meses.
