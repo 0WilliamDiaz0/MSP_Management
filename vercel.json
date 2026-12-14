@@ -17,7 +17,7 @@
   "rewrites": [
     {
       "source": "/pesaje",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ]
 }
