@@ -104,13 +104,13 @@
       const { data, error } = await sb.auth.signInWithPassword({ email: usuario.toLowerCase() + '@' + DOMINIO, password });
       if (error) throw error;
       const m = data.user.app_metadata || {};
-      return { u: usuario.toUpperCase(), neg: m.rol === 'master' ? null : (m.neg || null) };
+      return { u: usuario.toUpperCase(), neg: m.rol === 'master' ? null : (m.neg || null), solo: m.rol === 'pesaje' ? 'pesaje' : null };
     },
     async sesion() {
       const { data } = await sb.auth.getSession();
       const u = data.session && data.session.user; if (!u) return null;
       const m = u.app_metadata || {};
-      return { u: (u.email || '').split('@')[0].toUpperCase(), neg: m.rol === 'master' ? null : (m.neg || null) };
+      return { u: (u.email || '').split('@')[0].toUpperCase(), neg: m.rol === 'master' ? null : (m.neg || null), solo: m.rol === 'pesaje' ? 'pesaje' : null };
     },
     async logout() { await sb.auth.signOut() }
   };
