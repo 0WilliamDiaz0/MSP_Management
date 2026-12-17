@@ -12,7 +12,7 @@ CSS + HTML + un `<script>` grande). No hay framework ni build.
 - Si el dueño dice **"SOLO en <negocio>"** (o lo pide para un negocio concreto), se hace con una **bandera en
   `S.config`** de ese negocio (documento `negocios/<id>/ajustes/general`), nunca con `if (negocio === ...)`.
 
-## Negocios actuales (revisado en Supabase el 13/12/2026)
+## Negocios actuales (revisado en Supabase el 17/12/2026)
 | id | negocio | dueño | usuario | particularidades (S.config) |
 |---|---|---|---|---|
 | n-kevin-melgarejo | AVICOLA PICO DE ORO | KEVIN MELGAREJO | avpico | vivo + beneficiado; compraModo neto; taraBandeja 4.8; gastosFijos; ganancia = (precio − costo puesto en local) × kg; **kardexEstado** + logo (gallo, arriba a la izquierda del estado de cuenta) |
@@ -20,6 +20,7 @@ CSS + HTML + un `<script>` grande). No hay framework ni build.
 | n-franco-pacheco-pkx | DISTRIBUIDORA JAN | FRANCO PACHECO | distjan | como Rodríguez pero con **kardexTicket** completo (con pesadas), logo (marca de agua), rucKardex, pesajeTaraEditable; sin ocultarTaraPesaje |
 | n-luis-valladares-slw | DISTRIBUIDORA AAROM V. | LUIS VALLADARES | aaromv | desde 08/12/2026; subBenef merma, compraModo pesadas, taraJaba 5.5, taraBandeja 3, **kardexEstado** (sin logo); **factoresMerma [0.2, 0.35]** (selector de merma por pollo en Pesaje); **clientesTodos** (cualquier cliente compra vivo o beneficiado); **gananciaSimple** (venta − compras − gastos con sobrante, sin costo puesto en local); **prods [vivo, beneficiado, gallina] + gallinaSimple** (gallina = n° de gallinas en `aves` + merma por gallina + peso bruto; neto = bruto + merma × gallinas, sin tara); **mermaGallina 0.15** (merma por gallina fija, no editable) |
 | n-ethel-cadillo-ro6 | AVICOLA ZEVALLOS | ETHEL CADILLO | avizeva | desde 12/12/2026; subBenef merma, compraModo pesadas, gastosFijos, **kardexEstado** (sin logo); **gananciaSimple** (como Rodríguez: venta − compras − gastos con sobrante, sin costo puesto en local); **clientesTodos** (cualquier cliente compra cualquier producto, sin separar por tipo); **ocultarTarasAjustes** (Ajustes sin tara de jaba/bandeja ni merma por pollo; se ponen al pesar); **factoresMerma [0.2, 0.35]** (en beneficiado + merma se elige 0.20 o 0.35 kg por pollo); **prods [beneficiado, huevo]** (sin pollo vivo; huevo = n° de huevos en `envases`/`huevos` + peso neto, sin tara ni devolución; tipo rosado o pardo en `sub`) |
+| n-snr-zevallos-qd3 | AGRO AVICOLA GOÑI | SÑR ZEVALLOS | agrogoni | desde 17/12/2026; **prods [huevo]** (solo huevo, rosado/pardo, peso neto); **huevoJabas 0.5** (el huevo se anota en n° de jabas, por defecto 0.5 por pesada, en vez de n° de huevos; se guarda en `envases`); clientesTodos, ocultarTarasAjustes, **kardexTicket** como JAN pero para huevo (columnas Jabas y Peso Neto, sin bruto/tara/devolución; sin logo ni RUC), gananciaSimple |
 
 - Los negocios se crean desde la app (usuario MSPM); un negocio sin usuario propio solo lo abre MSPM.
 - Para darle usuario a un negocio: crear el usuario en Supabase (Authentication → Users) y asignarle

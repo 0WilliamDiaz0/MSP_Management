@@ -17,6 +17,8 @@ update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb
   where email = 'avizeva@mspm.app';   -- AVICOLA ZEVALLOS (desde 13/12/2026)
 update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"rol":"negocio","neg":"n-luis-valladares-slw"}'::jsonb
   where email = 'aaromv@mspm.app';    -- DISTRIBUIDORA AAROM V. (desde 13/12/2026)
+update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"rol":"negocio","neg":"n-snr-zevallos-qd3"}'::jsonb
+  where email = 'agrogoni@mspm.app';  -- AGRO AVICOLA GOÑI (desde 17/12/2026)
 -- usuario SOLO DE PESAJE (link /pesaje, para celular): rol "pesaje"
 update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"rol":"pesaje","neg":"n-luis-valladares-slw"}'::jsonb
   where email = 'pesaarom@mspm.app';  -- pesador de DISTRIBUIDORA AAROM V. (desde 14/12/2026)
