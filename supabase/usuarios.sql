@@ -22,6 +22,10 @@ update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb
 -- usuario SOLO DE PESAJE (link /pesaje, para celular): rol "pesaje"
 update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"rol":"pesaje","neg":"n-luis-valladares-slw"}'::jsonb
   where email = 'pesaarom@mspm.app';  -- pesador de DISTRIBUIDORA AAROM V. (desde 14/12/2026)
+update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"rol":"pesaje","neg":"n-snr-zevallos-qd3"}'::jsonb
+  where email = 'jimmypesa@mspm.app';  -- pesador de AGRO AVICOLA GOÑI (pesaje + cobranza + saldos)
+update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"rol":"pesaje","neg":"n-franco-pacheco-pkx"}'::jsonb
+  where email = 'pesajan@mspm.app';  -- pesador de DISTRIBUIDORA JAN (pesaje + cobranza + saldos)
 
 -- comprobar
 select email, raw_app_meta_data from auth.users order by email;
