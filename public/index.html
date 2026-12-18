@@ -187,6 +187,12 @@ label.chk input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
 .ch-card .ch-own{color:var(--side-hi);opacity:.85;font-weight:600;font-size:14px;margin-top:-2px}
 .ch-card:hover,.ch-card:focus-visible{border-color:var(--accent);background:rgba(255,255,255,.09)}
 .ch-card.cur{border-color:var(--accent)}
+.ch-item{display:flex;flex-direction:column;min-width:0}.ch-item .ch-card{flex:none;border-radius:8px 8px 0 0}
+.acc{flex:1;border:1px solid rgba(255,255,255,.14);border-top:0;border-radius:0 0 8px 8px;padding:4px 14px}.acc:empty{display:none}.acc-n{margin:10px 0;font-size:13px}
+.acc-r{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center;padding:10px 0}.acc-r+.acc-r{border-top:1px solid rgba(255,255,255,.1)}
+.acc-r b{display:block;color:var(--side-hi);font-size:14px;overflow-wrap:anywhere}.acc-r small{display:block;font-size:12px}.acc-e{font-size:12px;font-weight:600}.acc-e.si{color:#6fd39a}.acc-e.no{color:#f87171}
+.acc-r button{width:100%;min-height:44px;padding:6px 8px;font-size:13px;line-height:1.2;text-align:center;justify-content:center;white-space:normal;background:transparent}.acc-r button.no{color:#f87171;border-color:rgba(248,113,113,.5)}.acc-r button.ok{color:#6fd39a;border-color:rgba(111,211,154,.55)}
+#susp{position:fixed;inset:0;z-index:9999;background:var(--side);color:var(--side-ink);display:flex;align-items:center;justify-content:center;padding:24px}#susp p{margin:0;font-size:16px;line-height:1.5}#susp b{color:var(--side-hi)}#susp button:not(.pri){background:transparent;color:var(--side-hi);border-color:rgba(255,255,255,.3)}
 .ch-new{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.14);padding-top:18px}
 .ch-new input{background:rgba(255,255,255,.06);color:var(--side-hi);border-color:rgba(255,255,255,.2)}
 .ch-new button,.ch-close{background:transparent;color:var(--side-hi);border-color:rgba(255,255,255,.3)}
@@ -513,7 +519,7 @@ table.kx{border-collapse:collapse;width:100%;min-width:1180px;font-size:13.5px;c
     <div class="neg-cur"><span class="neg-l">Administrando</span><b id="neg-name">—</b><small id="neg-owner" class="neg-owner"></small><button type="button" id="neg-switch">Cambiar</button><button type="button" id="ses-out" style="margin-top:4px">Cerrar sesión</button></div>
     <div class="wd-box" id="wd-box"><span class="neg-l">Fecha de trabajo</span><b id="wd-t">Hoy</b><input type="date" id="wd-f" aria-label="Fecha de trabajo"><div class="wd-btns"><button type="button" id="wd-prev" aria-label="Día anterior">◀</button><button type="button" id="wd-hoy">Hoy</button><button type="button" id="wd-next" aria-label="Día siguiente">▶</button></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="side-foot">Precio hoy<br>Vivo <span class="px" id="sf-v">—</span> · Benef. <span class="px" id="sf-b">—</span></div>
+    <div class="side-foot">Precio hoy<br><span id="sf-p"></span></div>
   </aside>
   <main><div class="seg full" id="solo-tabs" hidden><button type="button" data-st="pesaje">Pesaje</button><button type="button" data-st="cobropes">Cobranza</button><button type="button" data-st="saldos">Saldos</button></div><div class="wrap" id="view"></div></main>
 </div>
@@ -571,7 +577,7 @@ async function put(col,id,data){
     if(db){await db.collection(NP(col)).doc(id).set(data);if(S[col])S[col][id]={...data,id};}
     else {S[col][id]={...data,id}; refresh();}
     return true;
-  }catch(e){toast(errMsg(e));return false}
+  }catch(e){revisarAcceso();toast(errMsg(e));return false}
 }
 async function del(col,id){
   try{ if(db) await db.collection(NP(col)).doc(id).delete(); else {delete S[col][id]; refresh();} return true}
@@ -922,7 +928,7 @@ function barChart(days,series){ // series: [{key,color,label}] ; days:[{d, ...}]
   return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
 }
 function lineChart(pts,series,fmt=v=>v.toFixed(2)){
-  const W=640,H=200,L=48,B=24,T=12,R=12; const n=pts.length; if(n<1)return'';
+  const W=640,H=200,L=48,B=24,T=12,R=24; const n=pts.length; if(n<1)return'';
   const vals=pts.flatMap(p=>series.map(s=>p[s.key]).filter(v=>v>0)); if(!vals.length)return'';
   let lo=Math.min(...vals),hi=Math.max(...vals); if(hi-lo<0.5){lo-=0.25;hi+=0.25}
   const step=niceStep((hi-lo)); lo=Math.floor(lo/step)*step; hi=Math.ceil(hi/step)*step;
@@ -932,7 +938,9 @@ function lineChart(pts,series,fmt=v=>v.toFixed(2)){
   series.forEach(s=>{const p=pts.map((q,i)=>q[s.key]>0?[x(i),y(q[s.key])]:null).filter(Boolean);
     g+=`<polyline points="${p.map(a=>a.join(',')).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round"/>`;
     const last=p[p.length-1]; if(last)g+=`<circle cx="${last[0]}" cy="${last[1]}" r="4" fill="${s.color}"/>`});
-  pts.forEach((p,i)=>{if(n<=12||i%Math.ceil(n/10)===0||i===n-1)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${p.d.slice(8)}/${p.d.slice(5,7)}</text>`});
+  /* fechas repartidas parejo, siempre con la primera y la última */
+  const m=Math.min(n-1,7),conF=new Set(Array.from({length:m+1},(_,j)=>m?Math.round(j*(n-1)/m):0));
+  pts.forEach((p,i)=>{if(conF.has(i))g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${p.d.slice(8)}/${p.d.slice(5,7)}</text>`});
   return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
 }
 function niceStep(range){const raw=range/4;const p=Math.pow(10,Math.floor(Math.log10(raw||1)));const m=raw/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p}
@@ -971,7 +979,7 @@ function syncSolo(){const t=$('#solo-tabs'),vs=soloVistas(),on=vs.length>1;docum
 $('#solo-tabs').onclick=e=>{const b=e.target.closest('[data-st]');if(b&&b.dataset.st!==route)go(b.dataset.st)};
 let rq=false;
 function refresh(){if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;
-  const p=precioVigente();$('#sf-v').textContent=p.vivo?p.vivo.toFixed(2):'—';$('#sf-b').textContent=p.beneficiado?p.beneficiado.toFixed(2):'—';
+  const p=precioVigente();$('#sf-p').innerHTML=prodsNeg().map(k=>`${esc(PRODS1(k))} <span class="px">${p[k]?p[k].toFixed(2):'—'}</span>`).join(' · ');
   syncWD();
   {const n=NEGS[NEG];$('#neg-name').textContent=n?(n.negocio||n.nombre):'—';const o=$('#neg-owner');o.textContent=n&&n.negocio?n.nombre:'';o.hidden=!(n&&n.negocio)}
   if(current)current.refresh($('#view'));syncSolo()})}
@@ -1222,6 +1230,9 @@ const pzPes=rs=>rs.filter(r=>num(r.b)>0).map(r=>({envases:num(r.j),bruto:r2(num(
 function sobCalc(el){const c=$('#sob-calc',el);if(!c)return;const jb=num($('#sob-jb',el).value),br=num($('#sob-br',el).value),tu=num($('#sob-tu',el).value)||(num(S.config.taraJaba)||6.8),pr=num($('#sob-pr',el).value)||num($('#sob-pr',el).placeholder);
   if(!br){c.textContent='Anota las jabas y el peso bruto que sobraron; la tara se descuenta sola ('+tu+' kg por jaba).';return}
   const tara=r2(jb*tu),kg=r2(br-tara);c.innerHTML=`${KG(br)} bruto − ${jb} × ${tu} (${KG(tara)} tara) = <b>${KG(kg)} kg neto</b> × ${pr.toFixed(2)} = <b>${S$(r2(kg*pr))}</b>`}
+/* nombre corto y color de cada producto para historiales y gráficos */
+const PRODS1=k=>({vivo:'Vivo',beneficiado:S.config.nombreBenef||'Benef.',gallina:'Gallina',huevo:'Huevo'})[k]||k;
+const PCOL={vivo:'var(--accent)',beneficiado:'var(--ink)',gallina:'var(--debe)',huevo:'var(--haber)'};
 const prodsNeg=()=>S.config.soloProd?[S.config.soloProd]:Array.isArray(S.config.prods)&&S.config.prods.length?S.config.prods:['vivo','beneficiado'];
 const PALL=()=>[...new Set(['vivo','beneficiado',...prodsNeg()])];
 const segProds=todos=>[['',todos],...prodsNeg().map(k=>[k,PRODC[k]])];
@@ -2426,7 +2437,7 @@ V.precios={
       <div id="pr-cli"></div>
     </div>
     <div class="grid g2">
-      <div class="panel"><h2>Evolución del precio base · 30 días</h2><div class="legend"><span><i style="background:var(--accent)"></i>Vivo</span><span><i style="background:var(--ink)"></i>Beneficiado</span></div><div class="chart" id="pr-chart"></div></div>
+      <div class="panel"><h2>Evolución del precio base · 30 días</h2><div class="legend" id="pr-leg"></div><div class="chart" id="pr-chart"></div></div>
       <div class="panel"><h2>Historial del precio base</h2><div id="pr-hist"></div></div>
     </div>`;
     $('#pr-fecha',el).value=prFecha; $('#pr-recalc',el).checked=prRecalc;
@@ -2487,11 +2498,13 @@ V.precios={
     $('#pr-fhint',el).innerHTML=hoyF?'Los cambios rigen desde hoy.':(prFecha<t?`Estás cambiando el precio del <b>${fechaLarga(prFecha)}</b>. El movimiento se arrastra a todos los días siguientes hasta hoy.`:`Precio programado para el <b>${fechaLarga(prFecha)}</b>.`);
     this.prev(el); this.cli(el);
     const ch=(S.precios[prFecha]?.cambios||[]).slice().reverse();
-    $('#pr-hoy',el).innerHTML=ch.length?`<div class="tbl-wrap"><table><thead><tr><th>Hora</th><th>Producto</th><th>Aplica a</th><th class="n">Antes</th><th class="n">Ahora</th><th class="n">Var.</th><th>Motivo</th></tr></thead><tbody>${ch.map(c=>{const d=r2(c.a-c.de);return `<tr><td class="mono">${c.hora}</td><td>${c.producto==='vivo'?'Vivo':'Beneficiado'}</td><td>${c.cliente?esc(S.clientes[c.cliente]?.nombre||'Cliente'):'<b>Todos</b>'}</td><td class="n">${num(c.de).toFixed(2)}</td><td class="n"><b>${num(c.a).toFixed(2)}</b></td><td class="n ${d>0?'up':'down'}">${c.de?fmtDif(d):'nuevo'}</td><td>${esc(c.motivo)}${c.registrado&&c.registrado!==prFecha?` <span class="hint">(anotado el ${fdate(c.registrado)})</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">No hay cambios ${hoyF?'hoy':'el '+fdate(prFecha)}.</div>`;
-    const from=addDays(t,-29); const pts=[];for(let d=from;d<=t;d=addDays(d,1)){const v=precioVigente(d);pts.push({d,vivo:v.vivo,ben:v.beneficiado})}
-    $('#pr-chart',el).innerHTML=pts.some(x=>x.vivo||x.ben)?lineChart(pts,[{key:'vivo',color:'var(--accent)'},{key:'ben',color:'var(--ink)'}]):'<div class="empty">El gráfico aparece cuando registres precios.</div>';
-    const ids=Object.keys(S.precios).sort().reverse().slice(0,30);
-    $('#pr-hist',el).innerHTML=ids.length?`<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th class="n">Vivo</th><th class="n">Benef.</th><th class="n">Cambios generales</th></tr></thead><tbody>${ids.map(id=>{const x=S.precios[id];const cs=(x.cambios||[]).filter(c=>!c.cliente);return `<tr><td class="mono">${fdate(id)}${ej(x)}</td><td class="n">${num(x.vivo).toFixed(2)}</td><td class="n">${num(x.beneficiado).toFixed(2)}</td><td class="hint">${cs.map(c=>`${c.hora} ${c.producto==='vivo'?'V':'B'} ${fmtDif(r2(c.a-c.de))}`).map(esc).join(' · ')||'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Fija el primer precio base arriba.</div>';
+    $('#pr-hoy',el).innerHTML=ch.length?`<div class="tbl-wrap"><table><thead><tr><th>Hora</th><th>Producto</th><th>Aplica a</th><th class="n">Antes</th><th class="n">Ahora</th><th class="n">Var.</th><th>Motivo</th></tr></thead><tbody>${ch.map(c=>{const d=r2(c.a-c.de);return `<tr><td class="mono">${c.hora}</td><td>${esc(PRODS1(c.producto))}</td><td>${c.cliente?esc(S.clientes[c.cliente]?.nombre||'Cliente'):'<b>Todos</b>'}</td><td class="n">${num(c.de).toFixed(2)}</td><td class="n"><b>${num(c.a).toFixed(2)}</b></td><td class="n ${d>0?'up':'down'}">${c.de?fmtDif(d):'nuevo'}</td><td>${esc(c.motivo)}${c.registrado&&c.registrado!==prFecha?` <span class="hint">(anotado el ${fdate(c.registrado)})</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">No hay cambios ${hoyF?'hoy':'el '+fdate(prFecha)}.</div>`;
+    const from=addDays(t,-29); const pts=[];for(let d=from;d<=t;d=addDays(d,1)){pts.push({d,...precioVigente(d)})}
+    const pn=prodsNeg();$('#pr-leg',el).innerHTML=pn.map(k=>`<span><i style="background:${PCOL[k]}"></i>${esc(PRODC[k])}</span>`).join('');
+    $('#pr-chart',el).innerHTML=pts.some(x=>pn.some(k=>x[k]>0))?lineChart(pts,pn.map(k=>({key:k,color:PCOL[k]}))):'<div class="empty">El gráfico aparece cuando registres precios.</div>';
+    const gen=x=>(x.cambios||[]).filter(c=>!c.cliente&&pn.includes(c.producto));
+    const ids=Object.keys(S.precios).filter(id=>pn.some(k=>num(S.precios[id][k])>0)||gen(S.precios[id]).length).sort().reverse().slice(0,30);
+    $('#pr-hist',el).innerHTML=ids.length?`<div class="tbl-wrap"><table><thead><tr><th>Fecha</th>${pn.map(k=>`<th class="n">${esc(PRODS1(k))}</th>`).join('')}<th>Cambios generales</th></tr></thead><tbody>${ids.map(id=>{const x=S.precios[id];const cs=gen(x);return `<tr><td class="mono">${fdate(id)}${ej(x)}</td>${pn.map(k=>`<td class="n">${num(x[k])>0?num(x[k]).toFixed(2):'—'}</td>`).join('')}<td class="hint">${cs.map(c=>`${c.hora}${pn.length>1?' '+PRODS1(c.producto):''} ${num(c.de)?fmtDif(r2(c.a-c.de)):'primer precio '+num(c.a).toFixed(2)}`).map(esc).join(' · ')||'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Fija el primer precio base arriba.</div>';
   }
 };
 
@@ -2652,12 +2665,49 @@ function renderChooser(){
   ch.innerHTML=`<div class="ch-box"><div class="brand" style="color:var(--side-hi);padding:0">MSP Management<small>Gestión estratégica para tu crecimiento</small></div>
     <h1 class="ch-t">¿Qué negocio vas a administrar?</h1>
     ${mode==='connecting'&&!ns.length?'<p class="ch-sub">Cargando negocios…</p>':''}
-    <div class="ch-list">${ns.map(n=>`<button type="button" class="ch-card ${n.id===NEG?'cur':''}" data-neg="${n.id}"><b>${esc(n.negocio||n.nombre)}</b>${n.negocio?`<span class="ch-own">${esc(n.nombre)}</span>`:''}<small>${n.id===NEG?'Abierto ahora':n.id===last?'Último que usaste':'Entrar'}</small></button>`).join('')}</div>
+    <div class="ch-list">${ns.map(n=>`<div class="ch-item"><button type="button" class="ch-card ${n.id===NEG?'cur':''}" data-neg="${n.id}"><b>${esc(n.negocio||n.nombre)}</b>${n.negocio?`<span class="ch-own">${esc(n.nombre)}</span>`:''}<small>${n.id===NEG?'Abierto ahora':n.id===last?'Último que usaste':'Entrar'}</small></button><div class="acc" data-acc="${n.id}">${accHTML(n.id)}</div></div>`).join('')}</div>
     <div class="ch-cap" id="ch-cap">${capHTML()}</div>
     <form id="ch-new" class="ch-new" autocomplete="off"><label class="f" style="flex:1 1 200px;color:var(--side-ink)">Agregar otro negocio<input id="ch-neg" placeholder="Nombre del negocio"></label><label class="f" style="flex:1 1 200px;color:var(--side-ink)">Dueño<input id="ch-n" placeholder="Nombre del dueño"></label><button type="submit">+ Agregar</button></form>
     ${NEG?'<button type="button" class="ch-close" id="ch-close">Volver a '+esc(NEGS[NEG]?.negocio||NEGS[NEG]?.nombre||'')+'</button>':''}</div>`;
-  ch.hidden=false; cargarCapacidad();
+  ch.hidden=false; cargarCapacidad(); if(!ACC)cargarAccesos();
 }
+/* ---- suspender / permitir acceso (solo MSPM). La base de datos es la que bloquea: supabase/accesos.sql ---- */
+let ACC=null, accCargando=false;
+function accHTML(id){
+  if(!SBM)return '';
+  if(!ACC)return '<p class="acc-n">Cargando accesos…</p>';
+  if(ACC.error)return `<p class="acc-n">${ACC.error}</p>`;
+  const neg=ACC.negocios.includes(id),us=ACC.usuarios.filter(u=>u.neg===id);
+  const fila=(tipo,k,nom,det,sus,nota)=>`<div class="acc-r"><div><b>${esc(nom)}</b><small>${det}</small><span class="acc-e ${sus||nota?'no':'si'}">${sus?'Suspendido':nota||'Con acceso'}</span></div><button type="button" class="${sus?'ok':'no'}" data-acct="${tipo}" data-acck="${esc(k)}" aria-label="${sus?'Permitir':'Suspender'} acceso: ${esc(nom)}">${sus?'Permitir acceso':'Suspender acceso'}</button></div>`;
+  return fila('neg',id,'Todo el negocio',us.length===1?'1 usuario':us.length+' usuarios',neg,'')+us.map(u=>fila('usr',u.id,u.usuario,u.rol==='pesaje'?'Solo pesaje':'Usuario del negocio',u.suspendido,neg?'Bloqueado por el negocio':'')).join('');
+}
+const pintarAccesos=()=>$$('#chooser [data-acc]').forEach(x=>x.innerHTML=accHTML(x.dataset.acc));
+async function cargarAccesos(){
+  if(!SBM||!SES||SES.neg||accCargando)return; accCargando=true;
+  try{const d=await window.mspSupabase.accesos();ACC={negocios:d.negocios||[],usuarios:d.usuarios||[]}}
+  catch(e){ACC={error:e&&(e.code==='PGRST202'||e.code==='42883')?'Falta activar los accesos en Supabase (archivo supabase/accesos.sql).':'No se pudieron cargar los accesos. Recarga la página.'}}
+  finally{accCargando=false} pintarAccesos();
+}
+async function cambiarAcceso(tipo,id){
+  if(!ACC||ACC.error)return; const neg=tipo==='neg',u=neg?null:ACC.usuarios.find(x=>x.id===id),n=NEGS[neg?id:u&&u.neg]||{};
+  if(!neg&&!u)return; const sus=neg?ACC.negocios.includes(id):u.suspendido,nom=neg?(n.negocio||n.nombre||''):u.usuario;
+  if(!sus&&!await confirmar('¿Suspender a '+nom+'?',neg?`Ningún usuario de ${nom} podrá entrar ni guardar hasta que le permitas el acceso. Sus datos no se borran.`:`${nom} no podrá entrar ni guardar hasta que le permitas el acceso. Los demás usuarios de ${n.negocio||n.nombre||'su negocio'} siguen igual.`,'Suspender acceso'))return;
+  try{await window.mspSupabase.cambiarAcceso(tipo,id,!sus);toast(sus?`Acceso permitido: ${nom}`:`Acceso suspendido: ${nom}`)}catch(e){toast('No se pudo cambiar el acceso. Revisa tu conexión e inténtalo otra vez.')}
+  await cargarAccesos();
+  if(sus&&!neg&&!ACC.error&&ACC.negocios.includes(u.neg))toast(`${nom} seguirá bloqueado mientras su negocio esté suspendido`);
+}
+/* lado del cliente: si lo suspenden, se cierra lo que tenía abierto y sale el aviso */
+let SUSP=false;
+async function revisarAcceso(){
+  if(!SBM||!SES||!SES.neg)return true; let s;
+  try{s=await Promise.race([window.mspSupabase.suspendido(),new Promise((_,no)=>setTimeout(no,5000))])}catch(_){return !SUSP}
+  if(s&&!SUSP){SUSP=true;unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];COLS.forEach(c=>S[c]={});$('#modal-root').innerHTML='';$('#view').innerHTML='';$('#login').hidden=true;
+    const d=document.createElement('div');d.id='susp';d.setAttribute('role','alert');d.innerHTML=`<div class="ch-box"><h1 class="ch-t">Acceso suspendido</h1><p>El acceso de <b>${esc(SES.u)}</b> está suspendido. Comunícate con MSP Management para regularizar tu suscripción.</p><p>Tu información está guardada. Cuando te permitan el acceso, esta página se abrirá sola.</p><div class="row"><button type="button" class="pri" onclick="location.reload()">Volver a intentar</button><button type="button" onclick="sesSalir()">Cerrar sesión</button></div></div>`;
+    document.body.append(d)}
+  else if(!s&&SUSP)location.reload();
+  return !s;
+}
+setInterval(revisarAcceso,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisarAcceso()});
 /* ---- capacidad de la base de datos y respaldo ---- */
 const CAP_MAX=25000, LIB_XLSX='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 let CAP=null, capCargando=false;
@@ -2711,7 +2761,7 @@ function capHTML(){
     <p class="cap-est">${est}${nivel!=='ok'?' Conviene hacer el cierre de mes y descargar el respaldo.':''}</p>
     <div class="row" style="margin:4px 0 8px"><button type="button" id="exp-todo" style="background:transparent;color:var(--side-hi);border-color:rgba(255,255,255,.3);font-size:13px;padding:6px 12px">Exportar todo (JSON para migrar)</button></div><div class="cap-list">${Object.values(NEGS).sort(sortName).map(n=>{const x=CAP.por[n.id]||{tot:0,diario:0};return `<div class="cap-row"><div><b>${esc(n.negocio||n.nombre)}</b><small>${x.tot.toLocaleString('es-PE')} registros · ${Math.round(x.diario)} por día (últimos 7 días)</small></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" data-bk="${n.id}">Descargar respaldo</button><button type="button" data-delneg="${n.id}" style="color:#f87171">Eliminar</button></div></div>`}).join('')}</div>`;
 }
-$('#chooser').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b){e.stopPropagation();descargarRespaldo(b.dataset.bk)}const x=e.target.closest('[data-delneg]');if(x){e.stopPropagation();borrarNegocio(x.dataset.delneg)}if(e.target.closest('#exp-todo')){e.stopPropagation();exportarTodo()}},true);
+$('#chooser').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b){e.stopPropagation();descargarRespaldo(b.dataset.bk)}const ac=e.target.closest('[data-acct]');if(ac){e.stopPropagation();cambiarAcceso(ac.dataset.acct,ac.dataset.acck)}const x=e.target.closest('[data-delneg]');if(x){e.stopPropagation();borrarNegocio(x.dataset.delneg)}if(e.target.closest('#exp-todo')){e.stopPropagation();exportarTodo()}},true);
 /* exporta TODA la base (todos los negocios) como JSON {path,data} para migrar a Supabase */
 async function exportarTodo(){
   if(!db){toast('Necesitas estar conectado a la base de datos');return}
@@ -2754,7 +2804,7 @@ $('#chooser').addEventListener('click',e=>{const b=e.target.closest('[data-neg]'
 $('#chooser').addEventListener('submit',async e=>{e.preventDefault();const n=$('#ch-n').value.trim().toUpperCase(),ng=$('#ch-neg').value.trim().toUpperCase();if(!n){toast('Escribe el nombre del dueño');return}
   const id='n-'+n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Math.random().toString(36).slice(2,5);
   try{if(db)await db.collection('negocios').doc(id).set({nombre:n,negocio:ng,creado:today()});else{NEGS[id]={id,nombre:n,negocio:ng};renderChooser()}toast('Negocio '+(ng||n)+' agregado')}catch(err){toast(errMsg(err))}});
-$('#neg-switch').onclick=()=>{if(SES&&SES.neg)return;CAP=null;renderChooser()};
+$('#neg-switch').onclick=()=>{if(SES&&SES.neg)return;CAP=null;ACC=null;renderChooser()};
 $('#wd-f').onchange=e=>setWD(e.target.value);$('#wd-prev').onclick=()=>setWD(addDays(WD,-1));$('#wd-next').onclick=()=>setWD(addDays(WD,1));$('#wd-hoy').onclick=()=>setWD(today());
 function selectNeg(id){
   if(!NEGS[id])return; unsubs.forEach(u=>{try{u()}catch(_){}}); unsubs=[];
@@ -2779,7 +2829,7 @@ const SBM=!(window.claude&&window.claude.use)&&!!window.mspSupabase; /* modo Sup
 if(!SBM){try{const s=JSON.parse(localStorage.getItem('erp-ses')||'null');if(s&&USERS[s.u]&&USERS[s.u].neg===s.neg)SES=s}catch(_){}}
 if(/^\/pesaje\/?$/.test(location.pathname)){const t=document.querySelector('#login .ch-t');if(t)t.textContent='Pesaje y despacho'}
 $('#lg-f').onsubmit=async e=>{e.preventDefault();const u=$('#lg-u').value.trim().toUpperCase(),pw=$('#lg-p').value.trim(),x=USERS[u];
-  if(SBM){try{const r=await window.mspSupabase.login(u,pw);$('#lg-e').textContent='';SES={u,neg:r.neg||null,solo:r.solo||null};sesAplicar();arrancarDB()}catch(err){$('#lg-e').textContent='Usuario o contraseña incorrectos';$('#lg-p').value='';$('#lg-p').focus()}return}
+  if(SBM){try{const r=await window.mspSupabase.login(u,pw);$('#lg-e').textContent='';SES={u,neg:r.neg||null,solo:r.solo||null};if(!await revisarAcceso())return;sesAplicar();arrancarDB()}catch(err){$('#lg-e').textContent='Usuario o contraseña incorrectos';$('#lg-p').value='';$('#lg-p').focus()}return}
   if(!x||await sha256(u+':'+pw)!==x.h){$('#lg-e').textContent='Usuario o contraseña incorrectos';$('#lg-p').value='';$('#lg-p').focus();return}
   $('#lg-e').textContent='';sesGuardar({u,neg:x.neg});sesAplicar()};
 $('#ses-out').onclick=()=>sesSalir();
@@ -2793,7 +2843,7 @@ async function arrancarDB(){if(dbArrancado)return;dbArrancado=true;
   db.collection('negocios').onSnapshot(snap=>{NEGS={};snap.docs.forEach(d=>NEGS[d.id]={...d.data(),id:d.id});
     if(SES&&SES.neg)sesAplicar();else if(SES&&!$('#chooser').hidden)renderChooser(); refresh()},()=>toast('No se pudo cargar la lista de negocios. Recarga la página.'));
 }
-(async()=>{if(SBM){const s=await window.mspSupabase.sesion();if(s){SES={u:s.u,neg:s.neg||null,solo:s.solo||null}}sesAplicar();if(SES)arrancarDB()}else{sesAplicar();arrancarDB()}})();
+(async()=>{if(SBM){const s=await window.mspSupabase.sesion();if(s){SES={u:s.u,neg:s.neg||null,solo:s.solo||null};if(!await revisarAcceso())return}sesAplicar();if(SES)arrancarDB()}else{sesAplicar();arrancarDB()}})();
 </script>
 
 </body></html>

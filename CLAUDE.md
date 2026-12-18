@@ -55,6 +55,11 @@ CSS + HTML + un `<script>` grande). No hay framework ni build.
 - La API usada por la app es solo: `db.collection(path)` → `.doc(id).set/get/delete/onSnapshot`, `.get()`, `.onSnapshot()`.
   Si agregas una llamada nueva (where, orderBy…), impleméntala también en `db-supabase.js`.
 - Seguridad real: RLS en `supabase/schema.sql` (`app_metadata.rol` y `app_metadata.neg` del usuario).
+- **Suspender / permitir acceso** (suscripción mensual): en el menú principal de MSPM, un botón por negocio y por usuario
+  (`accHTML`, `cargarAccesos`, `cambiarAcceso`). Se guarda en la tabla `accesos` (`neg:<id>` / `usr:<uid>`), que solo se toca con las
+  funciones `msp_accesos` y `msp_cambiar_acceso` (solo master); la RLS de `docs` bloquea leer y guardar con `msp_suspendido()`.
+  El cliente suspendido ve el aviso `#susp` (`revisarAcceso()`: al entrar, cada minuto y si falla un guardado). SQL: `supabase/accesos.sql`,
+  que se ejecuta a mano en SQL Editor y está repetido al final de `schema.sql`.
 
 ## Probar
 `npm run dev` y abrir http://localhost:3000 (o el servidor `msp-dev` de `.claude/launch.json`).

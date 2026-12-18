@@ -112,6 +112,13 @@
       const m = u.app_metadata || {};
       return { u: (u.email || '').split('@')[0].toUpperCase(), neg: m.rol === 'master' ? null : (m.neg || null), solo: m.rol === 'pesaje' ? 'pesaje' : null };
     },
+    /* suspensión de acceso (supabase/accesos.sql) */
+    async suspendido() { const { data, error } = await sb.rpc('msp_suspendido'); if (error) throw error; return data === true },
+    async accesos() { const { data, error } = await sb.rpc('msp_accesos'); if (error) throw error; return data },
+    async cambiarAcceso(tipo, id, suspender) {
+      const { error } = await sb.rpc('msp_cambiar_acceso', { p_tipo: tipo, p_id: id, p_suspender: suspender });
+      if (error) throw error;
+    },
     async logout() { await sb.auth.signOut() }
   };
 })();
