@@ -729,6 +729,8 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null}={}){
   const fila=(l,v,c='')=>`<tr class="tk-row ${c}"><td colspan="2">${l}</td><td>${v}</td></tr>`;
   /* S.config.ticketLineas: sin línea entre P. Neto y Precio ni debajo de A cuenta; línea antes de Saldo total */
   const tkc=S.config.ticketLineas?'tk tk-l2':'tk';
+  /* con ticketLineas, la fila de suma del huevo solo sale si hay 2 o más pesadas (con una sola repetiría el mismo dato) */
+  const pesHv=x=>x.pesadas&&x.pesadas.length?x.pesadas:[{envases:x.envases,bruto:x.bruto}],conSuma=n=>!S.config.ticketLineas||n>1;
   const tks=[];
   const filaPagos=ps=>ps.map(p=>`<tr class="tk-pg"><td colspan="2" style="text-align:left">${esc(p.medio)}${p.ref?' #op '+esc(p.ref):''}</td><td>${N(p.monto)}${edit?` <button class="xs" data-del="pagos:${p.id}" title="Anular pago">✕</button>`:''}</td></tr>`).join('');
   days.forEach(d=>{let s=d.anterior; const pagos=d.pagos;
@@ -737,11 +739,11 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null}={}){
     if(S.config.ticketUnDia&&d.desp.length&&d.desp.every(x=>x.producto==='huevo')){
       const sum=(a,f)=>a.reduce((t,x)=>t+num(f(x)),0),gr=[];
       d.desp.forEach(x=>{const k=hvN(x)+'|'+num(x.precio).toFixed(2);let g=gr.find(y=>y.k===k);if(!g)gr.push(g={k,nom:hvN(x),precio:num(x.precio),ds:[]});g.ds.push(x)});
-      const tipos=[...new Set(gr.map(g=>g.nom))],varios=gr.length>1,imp=r2(sum(d.desp,x=>x.importe)),ac=d.acuenta;
+      gr.forEach(g=>g.ps=g.ds.flatMap(pesHv));const tipos=[...new Set(gr.map(g=>g.nom))],varios=gr.length>1,imp=r2(sum(d.desp,x=>x.importe)),ac=d.acuenta;
       const bloque=(g,i)=>`${varios?`<tr class="tk-gr"><td colspan="3">${esc(g.nom)} · S/ ${N(g.precio)}</td></tr>`:''}
-        ${g.ds.flatMap(x=>x.pesadas&&x.pesadas.length?x.pesadas:[{envases:x.envases,bruto:x.bruto}]).map(q=>`<tr><td>${num(q.envases)}</td><td colspan="2">${N(q.bruto)}</td></tr>`).join('')}
-        <tr class="tk-tot"><td>${r2(sum(g.ds,x=>x.envases))}</td><td colspan="2">${N(sum(g.ds,x=>x.neto))}</td></tr>
-        <tr class="tk-row tk-nl"><td colspan="2">P. Neto</td><td>${N(sum(g.ds,x=>x.neto))}</td></tr>
+        ${g.ps.map(q=>`<tr><td>${num(q.envases)}</td><td colspan="2">${N(q.bruto)}</td></tr>`).join('')}
+        ${conSuma(g.ps.length)?`<tr class="tk-tot"><td>${r2(sum(g.ds,x=>x.envases))}</td><td colspan="2">${N(sum(g.ds,x=>x.neto))}</td></tr>`:''}
+        <tr class="tk-row tk-nl${conSuma(g.ps.length)?'':' tk-sp'}"><td colspan="2">P. Neto</td><td>${N(sum(g.ds,x=>x.neto))}</td></tr>
         ${varios?`<tr class="tk-row tk-nl"><td colspan="2">Precio</td><td>${N(g.precio)}</td></tr>${fila('Importe',N(sum(g.ds,x=>x.importe)))}`:fila('Precio',N(g.precio))}`;
       tks.push(`<div class="tk-box"><table class="${tkc}"><tbody class="day">${head(d.fecha,tipos.join(' Y ').toUpperCase())}
         <tr class="tk-th"><th>${hjCfg()?'Jabas':'Huevos'}</th><th colspan="2">Peso Neto</th></tr>${gr.map(bloque).join('')}
@@ -756,8 +758,8 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null}={}){
         ${S.config.ticketSinPesadas?`<tr class="tk-row tk-sp"><td colspan="2">P. Neto</td><td>${N(x.neto)}</td></tr>
         <tr class="tk-row"><td colspan="2">Devolución</td><td>${N(x.dev)}</td></tr>`:x.producto==='huevo'?`<tr class="tk-th"><th>${hjCfg()?'Jabas':'Huevos'}</th><th colspan="2">Peso Neto</th></tr>
         ${ps.map(q=>`<tr><td>${q.e}</td><td colspan="2">${N(q.b)}</td></tr>`).join('')}
-        <tr class="tk-tot"><td>${env}</td><td colspan="2">${N(x.neto)}</td></tr>
-        <tr class="tk-row tk-nl"><td colspan="2">P. Neto</td><td>${N(x.neto)}</td></tr>`:`<tr class="tk-th"><th>${ENV[x.producto]==='bandeja'?'Bandejas':'Jabas'}</th><th>Peso Bruto</th><th>Peso Tara</th></tr>
+        ${conSuma(ps.length)?`<tr class="tk-tot"><td>${env}</td><td colspan="2">${N(x.neto)}</td></tr>`:''}
+        <tr class="tk-row tk-nl${conSuma(ps.length)?'':' tk-sp'}"><td colspan="2">P. Neto</td><td>${N(x.neto)}</td></tr>`:`<tr class="tk-th"><th>${ENV[x.producto]==='bandeja'?'Bandejas':'Jabas'}</th><th>Peso Bruto</th><th>Peso Tara</th></tr>
         ${ps.map(q=>`<tr><td>${q.e}</td><td>${N(q.b)}</td><td>${N(q.t)}</td></tr>`).join('')}
         <tr class="tk-tot"><td>${env}</td><td>${N(x.bruto)}</td><td>${N(x.tara)}</td></tr>
         <tr><td colspan="2" style="font-weight:800">Devolución</td><td>${N(x.dev)}</td></tr>
