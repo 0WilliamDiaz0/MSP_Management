@@ -997,7 +997,7 @@ function go(r,arg){if(SES&&SES.solo==='pesaje')r=soloVistas().includes(r)?r:'pes
 const soloVistas=()=>SES&&SES.solo==='pesaje'?['pesaje',...(S.config.pesajeCobranza?['cobropes']:[]),...(S.config.depositosPesaje?['deposp']:[]),...(S.config.pesajeSaldos?['saldos']:[]),...(S.config.pesajeStock?['stockh']:[])]:[];
 function syncSolo(){const t=$('#solo-tabs'),vs=soloVistas(),on=vs.length>1;document.body.classList.toggle('en-saldos',on&&route!=='pesaje');t.hidden=!on;t.classList.toggle('st5',vs.length>4);
   if((route==='saldos'||route==='cobropes'||route==='deposp'||route==='stockh')&&!vs.includes(route)){go('pesaje');return}
-  $$('#solo-tabs button').forEach(b=>{b.hidden=!vs.includes(b.dataset.st);b.classList.toggle('on',b.dataset.st===route)})}
+  $$('#solo-tabs button').forEach(b=>{b.hidden=!vs.includes(b.dataset.st);if(b.dataset.st==='saldos')b.textContent=S.config.saldosKardex?'Kardex':'Saldos';b.classList.toggle('on',b.dataset.st===route)})}
 /* S.config.seleccionarJabas: en el usuario de pesaje, al tocar el n° de jabas (Pesaje y Editar despacho) se selecciona todo el número.
    Se repite en el click porque en el celular el toque vuelve a colocar el cursor después del foco */
 {let nuevo=null;const esJ=e=>S.config.seleccionarJabas&&SES&&SES.solo==='pesaje'&&e.target.matches&&e.target.matches('#p-rows input[data-k="env"],#ej-pes input[data-pk="envases"]');
