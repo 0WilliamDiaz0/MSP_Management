@@ -1940,10 +1940,10 @@ function renderAten(el){
   $('#at-cnt',el).textContent=xs.length?`${n} de ${xs.length} enviados`:'';
   $('#at-next',el).hidden=!xs.length||n===xs.length;
   box.innerHTML=NO?(xs.length?xs.map(x=>{const c=S.clientes[x.cid],on=x.cid===cliSel,ok=env.has(x.cid);
-    return `<button type="button" class="at-chip ${on?'on':''} ${ok?'ok':''}" data-at="${x.cid}" title="Ver estado de cuenta de ${esc(c.nombre)}"><span class="at-n">${ok?'✓ ':''}${esc(c.nombre)}</span><span class="at-m">${x.tipo==='vivo'?'Vivo':x.tipo==='huevo'?'Huevo':'Benef.'} · ${x.ud?'último despacho '+fdate(x.ud):'sin despachos'}</span><span class="at-s">Debe ${S$(x.sal)}</span></button>`}).join('')
+    return `<button type="button" class="at-chip ${on?'on':''} ${ok?'ok':''}" data-at="${x.cid}" title="Ver estado de cuenta de ${esc(c.nombre)}"><span class="at-n">${ok?'✓ ':''}${esc(c.nombre)}</span><span class="at-m">${x.tipo&&x.tipo!=='beneficiado'?PRODS1(x.tipo):PRODS1('beneficiado')} · ${x.ud?'último despacho '+fdate(x.ud):'sin despachos'}</span><span class="at-s">Debe ${S$(x.sal)}</span></button>`}).join('')
     :`<div class="empty" style="padding:10px">Todos los clientes ${atTipo?'de '+PRODC[atTipo].toLowerCase()+' ':''}con deuda fueron despachados el ${fdate(atF)}, o nadie tiene saldo pendiente.</div>`)
    :xs.length?xs.map(x=>{const c=S.clientes[x.cid],sal=saldoAl(x.cid,atF),on=x.cid===cliSel,ok=env.has(x.cid);
-    return `<button type="button" class="at-chip ${on?'on':''} ${ok?'ok':''}" data-at="${x.cid}" title="Ver estado de cuenta de ${esc(c.nombre)}"><span class="at-n">${ok?'✓ ':''}${esc(c.nombre)}</span><span class="at-m">${[...x.prods].map(k=>k==='vivo'?'Vivo':'Benef.').join(' + ')} · ${S$(x.imp)}</span><span class="at-s">Saldo ${S$(sal)}</span></button>`}).join('')
+    return `<button type="button" class="at-chip ${on?'on':''} ${ok?'ok':''}" data-at="${x.cid}" title="Ver estado de cuenta de ${esc(c.nombre)}"><span class="at-n">${ok?'✓ ':''}${esc(c.nombre)}</span>${prodsNeg().length>1?`<span class="at-m">${[...x.prods].map(PRODS1).join(' + ')}</span>`:''}<span class="at-m">Venta del día ${S$(x.imp)}</span><span class="at-s">Saldo ${S$(sal)}</span></button>`}).join('')
     :`<div class="empty" style="padding:10px">No hay despachos ${atTipo?'de '+PRODC[atTipo].toLowerCase()+' ':''}el ${fdate(atF)}.</div>`;
 }
 let cliTipo='', cliSel=null, cliQ='', kx={pre:'2',desde:addDays(today(),-2),hasta:today()};
