@@ -520,6 +520,8 @@ table.kx{border-collapse:collapse;width:100%;min-width:1180px;font-size:13.5px;c
   .solo-pesaje #p-hoy .dh-tj td:nth-child(13) button{width:100%;margin:0;min-height:44px;padding:8px 4px;font-size:14px;text-align:center;justify-content:center;border:1px solid var(--line)}
   /* tara por pesada (S.config.pesajeTaraEditable): la columna se ve también en el celular */
   .solo-pesaje table.pes:has(input[data-k="tara"]) td:last-child button{padding:8px 2px;min-width:0;width:100%}.solo-pesaje table.pes:has(input[data-k="tara"]) #p-taracol{display:table-cell;width:27%}.solo-pesaje table.pes:has(input[data-k="tara"]) #p-brutocol{width:34%}.solo-pesaje table.pes:has(input[data-k="tara"]) thead th:nth-child(2){width:27%}.solo-pesaje table.pes:has(input[data-k="tara"]) :is(#p-netocol,td[data-neto]){display:none}.solo-pesaje table.pes input[data-k="tara"]{max-width:none!important}
+  /* S.config.taraAlPesar: bandejas, bruto, tara y neto a la vez en el celular */
+  .solo-pesaje table.pes.con-tara :is(#p-taracol,td[data-tara]){display:table-cell}.solo-pesaje table.pes.con-tara thead th:nth-child(2){width:22%}.solo-pesaje table.pes.con-tara #p-brutocol{width:27%}.solo-pesaje table.pes.con-tara #p-taracol{width:18%}.solo-pesaje table.pes.con-tara #p-netocol{width:auto}.solo-pesaje table.pes.con-tara td[data-neto]{font-weight:700}.solo-pesaje table.pes.con-tara td:last-child button{padding:8px 2px;min-width:0;width:100%}
   .solo-pesaje #ej-r .line span:last-child{white-space:normal;text-align:right}
   .solo-pesaje table.pes:has(#p-avescol:not([hidden])):has(#p-netocol[hidden]) thead th:nth-child(2){width:25%}.solo-pesaje table.pes:has(#p-netocol[hidden]) #p-avescol:not([hidden]){width:28%}.solo-pesaje table.pes:has(#p-avescol:not([hidden])):has(#p-netocol[hidden]) #p-brutocol{width:34%}
   .solo-pesaje table.pes.sin-nh thead th:nth-child(2){width:43%}.solo-pesaje table.pes.sin-nh #p-brutocol{width:auto}.solo-pesaje table.pes.sin-nh th:last-child{width:40px}
@@ -1623,7 +1625,7 @@ V.pesaje={
             <label class="f">Fecha<input type="date" id="p-fecha"></label>
           </div>
           <div class="row">
-            <label class="f" id="p-taraw" ${S.config.pesajeTaraEditable||S.config.ocultarTaraPesaje?'hidden':''}><span>Tara por <span id="p-envname">jaba</span> (kg)</span><input class="num" id="p-tara" inputmode="decimal"></label>
+            <label class="f" id="p-taraw" ${taraOculta()?'hidden':''}><span>Tara por <span id="p-envname">jaba</span> (kg)</span><input class="num" id="p-tara" inputmode="decimal"></label>
             <label class="f" id="p-mgw" hidden>Merma por gallina (kg)<input class="num" id="p-mg" inputmode="decimal" placeholder="0.00"></label>
             <label class="f">Precio S/ por kg<input class="num" id="p-precio" inputmode="decimal"></label>
           </div>
@@ -1654,6 +1656,7 @@ V.pesaje={
       if(S.config.subBenef!==draft.sub){S.config={...S.config,subBenef:draft.sub};try{if(db)db.collection(NP('ajustes')).doc('general').set({...S.config})}catch(_){}}};
     $('#p-prod',el).onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;draft.producto=b.dataset.p;draft.tara='';draft.precioManual=false;
       const cc=S.clientes[draft.cliente];if(cc&&cc.tipo&&cc.tipo!==draft.producto&&!S.config.clientesTodos)draft.cliente='';syncProd();V.pesaje.refresh(el);renderRows();calc()};
+    if(S.config.taraAlPesar)$('#p-tara',el).onfocus=e=>{const x=e.target;setTimeout(()=>x.select(),0)};
     $('#p-tara',el).oninput=e=>{draft.tara=e.target.value;calc()};
     $('#p-precio',el).oninput=e=>{if(!precioLibre()){setPrecio();return}draft.precio=e.target.value;draft.precioManual=true;calc()};
     $('#p-nota',el).value=draft.nota; $('#p-nota',el).oninput=e=>draft.nota=e.target.value;
@@ -1687,12 +1690,15 @@ V.pesaje={
 /* S.config.gallinaSimple: gallina = n° de gallinas + merma por gallina (manual) + peso bruto; neto = bruto + merma × gallinas */
 const esGS=()=>draft.producto==='gallina'&&!!S.config.gallinaSimple;
 const mgFija=()=>{const v=S.config.mermaGallina;return v===undefined||v===null||v===''?null:num(v)};
+/* S.config.taraAlPesar: casilla Tara por bandeja al pesar y columna de tara también en el celular */
+const taraOculta=()=>!S.config.taraAlPesar&&!!(S.config.pesajeTaraEditable||S.config.ocultarTaraPesaje);
 const taraDef=()=>draft.producto==='huevo'||esGS()?0:draft.producto==='vivo'?num(S.config.taraJaba):num(S.config.taraBandeja);
 /* opciones de merma por pollo (S.config.factoresMerma, p. ej. [0.2,0.35]); si no hay, se usa factorMerma */
 const factoresMerma=()=>Array.isArray(S.config.factoresMerma)?S.config.factoresMerma.map(num).filter(x=>x>0):[];
 const fmPesaje=()=>{const op=factoresMerma();if(!op.length)return num(S.config.factorMerma??0.2);if(!op.includes(num(draft.fm)))draft.fm=op.includes(num(S.config.factorMerma))?num(S.config.factorMerma):op[0];return num(draft.fm)};
 function syncProd(){if(!prodsNeg().includes(draft.producto))draft.producto=prodsNeg()[0];const hv=draft.producto==='huevo',gs=esGS(),sn=hv||gs;const ac=$('#p-avescol');if(ac){ac.hidden=!hsOn()&&(draft.producto==='vivo'||sn||!!S.config.pesajeSinAves);ac.textContent=hsOn()?'N° huevos':'Pollos'}
-  [['#p-taraw',sn||S.config.pesajeTaraEditable||S.config.ocultarTaraPesaje],['#p-taracol',sn],['#p-netocol',sn],['#p-envtotw',sn],['#p-devw',sn],['#p-mgw',!gs]].forEach(([q,h])=>{const x=$(q);if(x)x.hidden=!!h});{const m=$('#p-mg');if(m){const f=mgFija();m.readOnly=f!==null;if(f!==null){draft.mg=String(f);m.value=f.toFixed(2)}}}
+  $('table.pes')?.classList.toggle('con-tara',!!S.config.taraAlPesar&&!sn);
+  [['#p-taraw',sn||taraOculta()],['#p-taracol',sn],['#p-netocol',sn],['#p-envtotw',sn],['#p-devw',sn],['#p-mgw',!gs]].forEach(([q,h])=>{const x=$(q);if(x)x.hidden=!!h});{const m=$('#p-mg');if(m){const f=mgFija();m.readOnly=f!==null;if(f!==null){draft.mg=String(f);m.value=f.toFixed(2)}}}
   if($('#p-brutocol')){$('#p-brutocol').closest('table').classList.toggle('sin-nh',hv&&hjOn()&&sinNH())}
   if($('#p-brutocol'))$('#p-brutocol').textContent=hv?'Peso neto kg':'Peso bruto kg';
   if(!draft.subH)draft.subH='rosado';{const w=$('#p-hvw');if(w){w.hidden=!hv;$$('#p-hv button').forEach(b=>b.classList.toggle('on',b.dataset.h===draft.subH))}}if(sn){draft.dev='';draft.envManual=false;draft.envTotal='';if($('#p-dev'))$('#p-dev').value=''}if(gs&&$('#p-mg')&&document.activeElement!==$('#p-mg'))$('#p-mg').value=draft.mg||'';$$('#p-prod button').forEach(b=>b.classList.toggle('on',b.dataset.p===draft.producto));
