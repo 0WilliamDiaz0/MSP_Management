@@ -643,7 +643,9 @@ function precioCliente(cid,prod,fecha=today()){
   return r2(base+difCli(c,prod,fecha));
 }
 /* plan de recálculo: se arma ANTES de escribir, con el precio que corresponde a cada despacho según la lista de precios */
-function planRecalc(filtro,precioFn){return list('despachos').filter(filtro).map(d=>({d,precio:precioFn(d)})).filter(x=>x.precio!==null&&x.precio>0&&r2(x.precio)!==r2(num(x.d.precio)))}
+/* S.config.precioCerrado: el despacho queda con el precio con que se hizo; las subidas y bajadas valen solo para los despachos que vengan después */
+const pCerrado=()=>!!S.config.precioCerrado;
+function planRecalc(filtro,precioFn){if(pCerrado())return [];return list('despachos').filter(filtro).map(d=>({d,precio:precioFn(d)})).filter(x=>x.precio!==null&&x.precio>0&&r2(x.precio)!==r2(num(x.d.precio)))}
 async function aplicarPlan(plan){let dif=0;
   for(const {d,precio:pr} of plan){const precio=r2(pr),importe=r2(num(d.neto)*precio);dif+=importe-num(d.importe);await put('despachos',d.id,{...strip(d),precio,importe})}
   return {n:plan.length,dif:r2(dif)}}
@@ -2576,8 +2578,8 @@ V.precios={
   mount(el){
     el.innerHTML=headHTML('Precio del día','1 punto = S/ 0.10 · medio punto = S/ 0.05. Cada cambio se aplica desde la fecha que elijas y sigue en los días posteriores.')+
     `<div class="panel fecha-ap"><div class="row"><label class="f" style="flex:0 1 200px">Fecha de aplicación<input type="date" id="pr-fecha"></label>
-      <label class="chk"><input type="checkbox" id="pr-recalc"> Recalcular los despachos ya registrados desde esa fecha</label></div><div class="hint" id="pr-fhint"></div>
-      <div><button type="button" class="sm" id="pr-sync">Actualizar despachos con los precios vigentes</button> <span class="hint">Corrige los despachos desde la fecha elegida para que usen el precio de cada cliente de ese día.</span></div></div>
+      <label class="chk" ${pCerrado()?'hidden style="display:none"':''}><input type="checkbox" id="pr-recalc"> Recalcular los despachos ya registrados desde esa fecha</label></div><div class="hint" id="pr-fhint"></div>
+      ${pCerrado()?'<p class="hint" style="margin:0"><b>Los despachos ya hechos no cambian de precio.</b> La subida o bajada vale para los siguientes despachos.</p>':''}<div ${pCerrado()?'hidden style="display:none"':''}><button type="button" class="sm" id="pr-sync">Actualizar despachos con los precios vigentes</button> <span class="hint">Corrige los despachos desde la fecha elegida para que usen el precio de cada cliente de ese día.</span></div></div>
     <div class="prod-pick" id="pr-pick" style="grid-template-columns:repeat(${Math.max(2,prodsPr().length)},minmax(0,1fr))">${prodsPr().map(k=>`<button type="button" data-pk="${k}" class="${k===prProd?'on':''}"><span>${PROD[k].toUpperCase()}</span><b data-pkv="${k}"></b><small data-pkl></small></button>`).join('')}</div>
     <div class="grid g2">
       <div class="panel">
@@ -2616,7 +2618,7 @@ V.precios={
     $('#pr-clear',el).onclick=()=>{prMov=0;$('#pr-pts',el).value='';$('#pr-mot',el).value='';this.prev(el)};
     $('#pr-apply',el).onclick=async()=>{if(!prMov){toast('Elige cuántos puntos sube o baja');return}
       const n=list('clientes').filter(c=>mismoTipo(c,esTH(prProd)?'huevo':prProd)).length;
-      if(!await confirmar(`${prMov>0?'Subir':'Bajar'} ${PROD[prProd].toLowerCase()}`,`${fmtPts(prMov*PUNTO)} (${fmtDif(prMov*PUNTO)}) al precio actual de cada uno de los ${n} clientes desde el ${fdate(prFecha)}${prFecha<today()?', arrastrando el cambio a los días siguientes':''}.${prRecalc&&this.afect().n?` Se recalcularán ${this.afect().n} despachos ya registrados.`:''}`,'Aplicar'))return;
+      if(!await confirmar(`${prMov>0?'Subir':'Bajar'} ${PROD[prProd].toLowerCase()}`,`${fmtPts(prMov*PUNTO)} (${fmtDif(prMov*PUNTO)}) al precio actual de cada uno de los ${n} clientes desde el ${fdate(prFecha)}${prFecha<today()?', arrastrando el cambio a los días siguientes':''}.${!pCerrado()&&prRecalc&&this.afect().n?` Se recalcularán ${this.afect().n} despachos ya registrados.`:''}`,'Aplicar'))return;
       if(!precioVigente(prFecha)[prProd]&&!(await asegurarBase(prProd,prFecha))){toast('Ningún cliente tiene precio todavía. Ponle precio en el pesaje o en la tabla de abajo.');return}
       await moverBase(prProd,prFecha,prMov*PUNTO,($('#pr-mot',el).value.trim()||fmtPts(prMov*PUNTO)+' general'),prRecalc);prMov=0;$('#pr-pts',el).value='';$('#pr-mot',el).value='';this.prev(el)};
     $('#pr-setex',el).onclick=()=>{const v=num($('#pr-exact',el).value);if(v<=0){toast('Escribe el precio base');return}cambiarPrecio(prProd,v,$('#pr-mot',el).value.trim()||'Precio base fijado',prFecha,prRecalc);$('#pr-exact',el).value=''};
@@ -2637,7 +2639,7 @@ V.precios={
       box.innerHTML=`<div class="readout" style="gap:6px"><div class="line"><span>${fmtPts(d)}</span><span>${fmtDif(d)} por kg a cada cliente</span></div>${ej.map(x=>`<div class="line"><span>${esc(x.c.nombre)}</span><span>${x.u.toFixed(2)} → ${r2(x.u+d).toFixed(2)}</span></div>`).join('')}<div class="line"><span>Desde</span><span>${fdate(prFecha)}${prFecha<today()?' en adelante':''}</span></div></div>`;
       $('#pr-apply',el).disabled=false;return}
     const nb=r2(base+d);
-    box.innerHTML=`<div class="readout" style="gap:6px"><div class="line"><span>${fmtPts(d)}</span><span>${fmtDif(d)} por kg</span></div><div class="line" style="font-size:20px;font-weight:600"><span>Base ${base.toFixed(2)} → ${nb.toFixed(2)}</span></div><div class="line"><span>Desde</span><span>${fdate(prFecha)}${prFecha<today()?' en adelante':''}</span></div><div class="line"><span>Se aplica a</span><span>${list('clientes').length} clientes</span></div>${(()=>{const a=this.afect();return prRecalc&&a.n?`<div class="line"><span>Despachos a recalcular</span><span>${a.n} · ${fmtDif(r2(a.kg*d))}</span></div>`:''})()}</div>`;
+    box.innerHTML=`<div class="readout" style="gap:6px"><div class="line"><span>${fmtPts(d)}</span><span>${fmtDif(d)} por kg</span></div><div class="line" style="font-size:20px;font-weight:600"><span>Base ${base.toFixed(2)} → ${nb.toFixed(2)}</span></div><div class="line"><span>Desde</span><span>${fdate(prFecha)}${prFecha<today()?' en adelante':''}</span></div><div class="line"><span>Se aplica a</span><span>${list('clientes').length} clientes</span></div>${(()=>{const a=this.afect();return !pCerrado()&&prRecalc&&a.n?`<div class="line"><span>Despachos a recalcular</span><span>${a.n} · ${fmtDif(r2(a.kg*d))}</span></div>`:''})()}</div>`;
     $('#pr-apply',el).disabled=false;
   },
   cli(el,force){
