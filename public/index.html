@@ -1172,7 +1172,7 @@ function costoLocal(f){
   const cs=list('compras').filter(c=>c.fecha===f), gs=list('gastos').filter(g=>g.fecha===f);
   const kgT=cs.reduce((a,c)=>a+num(c.kg),0), impT=cs.reduce((a,c)=>a+num(c.importe),0), gas=gs.reduce((a,g)=>a+num(g.monto),0), gkg=kgT?gas/kgT:0;
   const compraGen=kgT?impT/kgT:0, costoGen=kgT?compraGen+gkg:0;
-  const prod={}; PALL().forEach(k=>{const x=cs.filter(c=>c.producto===k),kg=x.reduce((a,c)=>a+num(c.kg),0),imp=x.reduce((a,c)=>a+num(c.importe),0);
+  const prod={}; [...new Set([...PALL(),...cs.map(c=>c.producto),...list('despachos').filter(d=>d.fecha===f).map(d=>d.producto)].filter(Boolean))].forEach(k=>{const x=cs.filter(c=>c.producto===k),kg=x.reduce((a,c)=>a+num(c.kg),0),imp=x.reduce((a,c)=>a+num(c.importe),0);
     const ds=list('despachos').filter(d=>d.fecha===f&&d.producto===k),kv=ds.reduce((a,d)=>a+num(d.neto),0),iv=ds.reduce((a,d)=>a+num(d.importe),0);
     const solo=S.config.soloProd===k, propio=kg>0||solo; const compra=solo?compraGen:(kg>0?imp/kg:compraGen);
     prod[k]={kg,propio,compra,costo:kgT?compra+gkg:0,venta:kv?iv/kv:0,kgv:kv}});
