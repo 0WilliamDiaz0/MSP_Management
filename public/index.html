@@ -1075,7 +1075,7 @@ async function reporteDiaPDF(F){
     /* 0. gastos (antes de la ganancia, porque entran en el costo puesto en local) */
     if(gs.length){seccion('Gastos del día',gs.length+' registros');tabla(['Concepto','Descripción','Monto'],gs.map(g=>[g.categoria||'',g.descripcion||'',sol(g.monto)]),['Total','',sol(gastos)],right(2))}
     /* 1. ganancia */
-    if(SIMPLE){seccion('Ganancia del día','Venta - compra (ajustada por sobrante) - gastos');
+    if(SIMPLE){seccion('Ganancia del día',S.config.sinSobrante?'Venta - compra - gastos':'Venta - compra (ajustada por sobrante) - gastos');
       tabla(['Concepto','Kg','Monto'],[['Venta del día ('+GS.nd+' despachos)',kg(GS.kgv),sol(GS.venta)],['Compra a proveedores ('+GS.nc+' guías)',kg(GS.kgc),sol(-GS.compra)],
         ...(GS.ayer.kg?[['Compra a SOBRANTE (stock de ayer a '+n2(GS.ayer.pr)+'/kg'+(GS.rep?', repesado':'')+')',kg(GS.rep?GS.rep.kg:GS.ayer.kg),sol(-GS.ayer.val)]]:[]),...(GS.hoy.kg?[['Sobrante para mañana ('+(GS.hoy.jabas?GS.hoy.jabas+' jabas, '+kg(GS.hoy.bruto)+' bruto - '+kg(GS.hoy.tara)+' tara, ':'')+'a '+n2(GS.hoy.pr)+'/kg)',kg(GS.hoy.kg),sol(GS.hoy.val)]]:[]),
         ['Ganancia bruta','',sol(GS.bruta)],['Gastos del día','',sol(-GS.gastos)]],['Ganancia neta','',sol(GS.neta)],{1:{halign:'right'},2:{halign:'right'}},
@@ -1093,7 +1093,7 @@ async function reporteDiaPDF(F){
           tabla(['Concepto','Detalle','Monto'],[['Saldo de días anteriores','',sol(E.ant)],['Cobrado en efectivo',E.ch.length+(E.ch.length===1?' cobro':' cobros'),sol(E.cob)],
             ...(E.dh.length?E.dh.map(d=>['Depositado',[d.medio,d.ref].filter(Boolean).join(' · '),sol(-num(d.monto))]):[['Depositado','Sin depósitos',sol(0)]]),['Diferencia del día','Cobrado - depositado',sol(E.cob-E.dep)]],
             ['Le queda en efectivo','',sol(E.fin)],right(2),{didParseCell:d=>{if(d.section==='foot'&&d.column.index===2)d.cell.styles.textColor=E.fin<-0.004?RED:GREEN}})}}
-      else if(GS.kgDisp>0){const kgAy=GS.ayer.kg?(GS.rep?GS.rep.kg:GS.ayer.kg):0,merma=r2(GS.kgDisp-GS.kgv);
+      else if(GS.kgDisp>0&&!S.config.sinSobrante){const kgAy=GS.ayer.kg?(GS.rep?GS.rep.kg:GS.ayer.kg):0,merma=r2(GS.kgDisp-GS.kgv);
         seccion('Rendimiento del día','Kg vendidos ÷ kg usados');
         tabla(['Concepto','Kg'],[['Kg comprados a proveedores',kg(GS.kgc)],...(kgAy?[['+ Kg del sobrante de ayer'+(GS.rep?' (repesado)':''),kg(kgAy)]]:[]),...(GS.hoy.kg?[['- Kg del sobrante para mañana',kg(GS.hoy.kg)]]:[]),
           ['= Kg usados',kg(GS.kgDisp)],['Kg vendidos',kg(GS.kgv)],['Diferencia (merma / pérdida)',kg(merma)]],['Rendimiento',GS.rend.toFixed(1)+'%'],{1:{halign:'right'}},
@@ -1182,11 +1182,12 @@ function costoLocal(f){
 /* sobrante: kg que quedan sin vender al cierre del día. Se valoran al precio indicado (por defecto, el precio
    promedio de compra de ese día), se descuentan de la compra de hoy y pasan como costo al día siguiente */
 function precioCompraDia(F){const cs=list('compras').filter(c=>c.fecha===F),kg=cs.reduce((a,c)=>a+num(c.kg),0);return kg?cs.reduce((a,c)=>a+num(c.importe),0)/kg:0}
-function sobranteDe(F){const o=(S.config.sobrantes||{})[F];if(!o)return {kg:0,pr:0,val:0,jabas:0,bruto:0,tara:0};const kg=num(o.kg),pr=num(o.pr)||precioCompraDia(F);return {kg,pr,val:r2(kg*pr),jabas:num(o.jabas),bruto:num(o.bruto),tara:num(o.tara)}}
+/* S.config.sinSobrante: negocio sin sobrantes (huevo): no hay sobrante de hoy ni de ayer, repesaje ni rendimiento */
+function sobranteDe(F){const o=S.config.sinSobrante?null:(S.config.sobrantes||{})[F];if(!o)return {kg:0,pr:0,val:0,jabas:0,bruto:0,tara:0};const kg=num(o.kg),pr=num(o.pr)||precioCompraDia(F);return {kg,pr,val:r2(kg*pr),jabas:num(o.jabas),bruto:num(o.bruto),tara:num(o.tara)}}
 function gananciaSimpleDatos(F){const ds=list('despachos').filter(d=>d.fecha===F),cs=list('compras').filter(c=>c.fecha===F&&!c.sobrante),gs=list('gastos').filter(g=>g.fecha===F);
-  const sobC=list('compras').find(c=>c.fecha===F&&c.sobrante);
+  const sobC=S.config.sinSobrante?null:list('compras').find(c=>c.fecha===F&&c.sobrante);
   const venta=ds.reduce((a,d)=>a+num(d.importe),0),kgv=ds.reduce((a,d)=>a+num(d.neto),0),compra=cs.reduce((a,c)=>a+num(c.importe),0),kgc=cs.reduce((a,c)=>a+num(c.kg),0),gastos=gs.reduce((a,g)=>a+num(g.monto),0);
-  const hoy=sobranteDe(F), ayer=sobranteDe(addDays(F,-1)); const rep=repesajeDe(F);
+  const hoy=sobranteDe(F), ayer=sobranteDe(addDays(F,-1)); const rep=S.config.sinSobrante?null:repesajeDe(F);
   if(sobC){ayer.kg=ayer.kg||num(sobC.kg);ayer.pr=num(sobC.precio);ayer.val=num(sobC.importe)}
   else if(ayer.kg&&rep&&rep.pr){ayer.pr=rep.pr;ayer.val=r2(ayer.kg*rep.pr)}
   const costo=compra+ayer.val-hoy.val, bruta=venta-costo, neta=bruta-gastos; const kgAyer=sobC?num(sobC.kg):rep?rep.kg:ayer.kg; const kgDisp=kgc+(ayer.kg?kgAyer:0)-hoy.kg;
@@ -1211,21 +1212,21 @@ function gananciaSimpleHTML(F,dh){
     <div class="tot"><span>= Ganancia bruta</span><span class="${cls(T.bruta)}">${sg(T.bruta)}</span></div>
     <div><span>− Gastos del día (${T.ng})</span><span>− ${S$(T.gastos)}</span></div>
     <div class="tot"><span>= Ganancia neta</span><span class="${cls(T.neta)}">${sg(T.neta)}</span></div>
-    ${T.kgDisp>0?`<div><span>Rendimiento (kg vendidos ÷ kg usados)</span><span class="${T.rend<90?'debe':''}">${T.rend.toFixed(1)}%</span></div>`:''}</div>
-    <div class="sob-box"><h3>Sobrante de hoy</h3><div class="row sob-row">
+    ${T.kgDisp>0&&!S.config.sinSobrante?`<div><span>Rendimiento (kg vendidos ÷ kg usados)</span><span class="${T.rend<90?'debe':''}">${T.rend.toFixed(1)}%</span></div>`:''}</div>
+    ${S.config.sinSobrante?'':`<div class="sob-box"><h3>Sobrante de hoy</h3><div class="row sob-row">
       ${pzHTML('sob',pzDraft['sob'+F]||pzRowsDe((S.config.sobrantes||{})[F]))}</div><div class="row sob-row">
       <label class="f" style="flex:0 1 110px">Total jabas<input class="num" id="sob-jb" readonly tabindex="-1" value="${T.hoy.jabas||''}" placeholder="0"></label>
       <label class="f" style="flex:0 1 140px">Total bruto kg<input class="num" id="sob-br" readonly tabindex="-1" value="${T.hoy.bruto||''}" placeholder="0.00"></label>
       <label class="f" style="flex:0 1 120px">Tara por jaba kg<input class="num" id="sob-tu" inputmode="decimal" value="${(T.hoy.kg&&num(((S.config.sobrantes||{})[F]||{}).taraUnit))||(num(S.config.taraJaba)||6.8)}"></label>
       <label class="f" style="flex:0 1 130px">Precio S/ por kg<input class="num" id="sob-pr" inputmode="decimal" value="${T.hoy.kg?T.hoy.pr.toFixed(2):''}" placeholder="${pc?pc.toFixed(2):'0.00'}"></label>
       <button type="button" class="sm" id="sob-save">${T.hoy.kg?'Actualizar sobrante':'Guardar sobrante'}</button>${T.hoy.kg?'<button type="button" class="sm ghost" id="sob-del" style="color:var(--debe,#b42318)">Quitar sobrante</button>':''}</div>
-      <div class="hint" id="sob-calc"></div></div>
+      <div class="hint" id="sob-calc"></div></div>`}
     ${!T.nc?'<p class="hint" style="margin:6px 0 0">Aún no registras la compra de este día en Proveedores.</p>':''}</div>
     <div class="gan-card total"><h3>Ganancia neta del día</h3><div class="gan-big ${cls(T.neta)}">${sg(T.neta)}</div>
       <div class="costo-calc"><div><span>Ganancia bruta</span><span>${sg(T.bruta)}</span></div><div><span>Gastos del día</span><span>− ${S$(T.gastos)}</span></div><div class="tot"><span>Neta</span><span>${sg(T.neta)}</span></div></div>
-      <p class="hint" style="margin:6px 0 0">Venta − compra (ajustada por el pollo sobrante) − gastos del día.</p></div></div>${T.kgv>0?(()=>{
+      <p class="hint" style="margin:6px 0 0">Venta − compra${S.config.sinSobrante?'':' (ajustada por el pollo sobrante)'} − gastos del día.</p></div></div>${T.kgv>0?(()=>{
     const cu=(T.costo+T.gastos)/T.kgv, fil=list('despachos').filter(d=>d.fecha===F).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(d=>{const kg=num(d.neto),pr=kg?num(d.importe)/kg:num(d.precio),mkg=pr-cu;return {d,pr,mkg,gan:r2(num(d.importe)-kg*cu)}});
-    return `<details style="margin-top:4px"><summary class="hint" style="cursor:pointer">Ver ganancia por despacho</summary><p class="hint" style="margin:6px 0 0">Costo local por kg = (compra ajustada por sobrante ${S$(T.costo)} + gastos ${S$(T.gastos)}) ÷ ${KG(T.kgv)} kg vendidos = ${cu.toFixed(4)}. La suma de las ganancias da la ganancia neta del día.</p><div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Cliente</th><th>Producto</th><th class="n">Env.</th><th class="n">Kg neto</th><th class="n">Precio cliente</th><th class="n">Costo local</th><th class="n">Margen/kg</th><th class="n">Ganancia</th></tr></thead><tbody>${fil.map(f=>`<tr><td>${esc(S.clientes[f.d.clienteId]?.nombre||'—')}</td><td>${PRODN(f.d)}</td><td class="n">${f.d.envases}</td><td class="n">${KG(f.d.neto)}</td><td class="n">${f.pr.toFixed(2)}</td><td class="n">${cu.toFixed(4)}</td><td class="n ${cls(f.mkg)}">${(f.mkg>=0?'+':'−')+Math.abs(f.mkg).toFixed(4)}</td><td class="n ${cls(f.gan)}">${sg(f.gan)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><b>Total</b></td><td class="n"><b>${KG(T.kgv)}</b></td><td colspan="3"></td><td class="n ${cls(T.neta)}"><b>${sg(T.neta)}</b></td></tr></tfoot></table></div></details>`})():''}`;
+    return `<details style="margin-top:4px"><summary class="hint" style="cursor:pointer">Ver ganancia por despacho</summary><p class="hint" style="margin:6px 0 0">Costo local por kg = (compra${S.config.sinSobrante?'':' ajustada por sobrante'} ${S$(T.costo)} + gastos ${S$(T.gastos)}) ÷ ${KG(T.kgv)} kg vendidos = ${cu.toFixed(4)}. La suma de las ganancias da la ganancia neta del día.</p><div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Cliente</th><th>Producto</th><th class="n">Env.</th><th class="n">Kg neto</th><th class="n">Precio cliente</th><th class="n">Costo local</th><th class="n">Margen/kg</th><th class="n">Ganancia</th></tr></thead><tbody>${fil.map(f=>`<tr><td>${esc(S.clientes[f.d.clienteId]?.nombre||'—')}</td><td>${PRODN(f.d)}</td><td class="n">${f.d.envases}</td><td class="n">${KG(f.d.neto)}</td><td class="n">${f.pr.toFixed(2)}</td><td class="n">${cu.toFixed(4)}</td><td class="n ${cls(f.mkg)}">${(f.mkg>=0?'+':'−')+Math.abs(f.mkg).toFixed(4)}</td><td class="n ${cls(f.gan)}">${sg(f.gan)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><b>Total</b></td><td class="n"><b>${KG(T.kgv)}</b></td><td colspan="3"></td><td class="n ${cls(T.neta)}"><b>${sg(T.neta)}</b></td></tr></tfoot></table></div></details>`})():''}`;
 }
 /* repesaje del sobrante del día anterior: entra como compra (inventario) del día; el costo es el valor con que se
    guardó ayer, y la diferencia de kilos se muestra como merma por reposo */
@@ -1246,7 +1247,7 @@ async function guardarRepesaje(F,jabas,bruto,borrar,precio,tuIn,pes){
   toast(borrar?'Repesaje quitado':`Repesaje registrado: ${KG(rp[F].kg)} kg netos del sobrante de ayer`);refresh();
 }
 function repRender(el){const p=$('#rep-p',el);if(!p)return;const F=iniF,ay=sobranteDe(addDays(F,-1));
-  if(!S.config.gananciaSimple||!ay.kg){p.hidden=true;return}p.hidden=false;const r=repesajeDe(F);
+  if(!S.config.gananciaSimple||S.config.sinSobrante||!ay.kg){p.hidden=true;return}p.hidden=false;const r=repesajeDe(F);
   $('#rep-info',el).textContent=`Ayer (${fdate(addDays(F,-1))}) sobraron ${ay.jabas?ay.jabas+' jabas · ':''}${KG(ay.kg)} kg netos a ${ay.pr.toFixed(2)}`;
   const jb=$('#rep-jb',el),br=$('#rep-br',el),pi=$('#rep-pr',el),ti=$('#rep-tu',el),foc=[jb,br,pi,ti].includes(document.activeElement);if(!foc)ti.value=(r&&num(((S.config.repesajes||{})[F]||{}).taraUnit))||ti.value||(num(S.config.taraJaba)||6.8);pi.placeholder=ay.pr.toFixed(2);
   {const w=$('#rep-pzw',el),inPz=w.contains(document.activeElement),ro=(S.config.repesajes||{})[F],sig=F+JSON.stringify(ro&&(ro.pesadas||[ro.jabas,ro.bruto]));if(!inPz&&(w._sig!==sig||!w.innerHTML)){w._sig=sig;w.innerHTML=pzHTML('rep',pzDraft['rep'+F]&&!ro?pzDraft['rep'+F]:ro?pzRowsDe(ro):[{j:ay.jabas||'',b:''}]);pzSync(el,'rep',F)}}
@@ -1393,7 +1394,7 @@ V.inicio={
       <div class="costo-card muted-card"><h3>Base del cálculo</h3><div class="costo-calc"><div><span>Kg netos comprados</span><span>${KG(C.kgT)}</span></div><div><span>Gastos del día</span><span>${S$(C.gas)}</span></div><div class="tot"><span>Gasto por kg</span><span>${S$(C.gkg)}</span></div></div>${!C.gas?'<p class="hint" style="margin:8px 0 0">Aún no hay gastos registrados este día.</p>':''}</div></div>`;
     {const simple=S.config.gananciaSimple;$('#ini-costo-p',el).hidden=!!simple;
      $('#ini-gan-h',el).textContent=simple?'Venta del día − compra del día':'(Precio del cliente − costo puesto en local) × kg netos vendidos';
-     $('#ini-gan-h',el).textContent=simple?'Venta − compra (ajustada por sobrante) − gastos':$('#ini-gan-h',el).textContent;
+     $('#ini-gan-h',el).textContent=simple?(S.config.sinSobrante?'Venta − compra − gastos':'Venta − compra (ajustada por sobrante) − gastos'):$('#ini-gan-h',el).textContent;
      const ae=document.activeElement;if(!(simple&&ae&&/^sob-/.test(ae.id)))$('#ini-gan',el).innerHTML=simple?gananciaSimpleHTML(F,dh):gananciaHTML(F,C,dh);
      if(simple&&$('#sob-pz',el)&&!(document.activeElement&&/^sob-/.test(document.activeElement.id)))pzSync(el,'sob',F);
      if(simple)sobCalc(el);
@@ -1676,7 +1677,8 @@ function syncProd(){if(!prodsNeg().includes(draft.producto))draft.producto=prods
   if(!draft.sub)draft.sub=S.config.subBenef==='merma'?'merma':'limpio'; const sw=$('#p-subw'); if(sw){sw.hidden=draft.producto!=='beneficiado'||!!S.config.nombreBenef||!!S.config.soloLimpio;if(S.config.soloLimpio&&draft.producto==='beneficiado')draft.sub='limpio';$$('#p-sub button').forEach(b=>b.classList.toggle('on',b.dataset.s===draft.sub));
     const op=factoresMerma(),fw=$('#p-fmw');$('#p-sub').classList.toggle('full',!!op.length);$('#p-fm').classList.toggle('full',!!op.length);if(fw){fw.hidden=sw.hidden||draft.sub!=='merma'||!op.length;if(op.length){const f=fmPesaje();$('#p-fm').innerHTML=op.map(x=>`<button type="button" data-fm="${x}" class="${x===f?'on':''}">${x.toFixed(2)} × pollo</button>`).join('')}}}
   $('#p-envname').textContent=ENV[draft.producto];$('#p-envcol').textContent=hjOn()?'jabas':esGS()?'gallinas':ENV[draft.producto]+'s';$('#p-envtot-n').textContent=ENV[draft.producto]+'s';$('#p-tara').value=draft.tara!==''?draft.tara:taraDef()}
-function precioLibre(){if(!SES||SES.solo!=='pesaje')return true;const c=S.clientes[draft.cliente];return !!(c&&c.altaRapida&&c.creado===today())}
+/* S.config.pesajePrecios: el usuario de pesaje cambia el precio de cualquier cliente al despachar */
+function precioLibre(){if(!SES||SES.solo!=='pesaje'||S.config.pesajePrecios)return true;const c=S.clientes[draft.cliente];return !!(c&&c.altaRapida&&c.creado===today())}
 function setPrecio(){const inp=$('#p-precio');if(!inp)return;inp.readOnly=!precioLibre();
   const pk=claveP(draft.producto,draft.subH),base=precioVigente(draft.fecha)[pk]; const c=S.clientes[draft.cliente]; const aj=difCli(c,pk,draft.fecha);
   const ult=!base&&c?ultimoPrecio(c.id,pk,draft.fecha):0;
