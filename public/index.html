@@ -194,6 +194,9 @@ label.chk input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
 .cp-hvw:not([hidden]){display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
 .st-tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}.st-t{border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}.st-t h3{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:15px}.st-t h3 i{width:14px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:1px solid rgba(0,0,0,.25);background:#c9ced6}.st-t .hv-rosado{background:#f1c3ab}.st-t .hv-pardo{background:#a8653c}
 .st-t .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.st-t .kpis.k2{grid-template-columns:repeat(2,minmax(0,1fr))}.st-t .kpi{padding:10px 8px;min-width:0}.st-t .kpi h3{display:block;font-size:11px;margin:0 0 4px}.st-t .kpi .v{font-size:19px;overflow-wrap:anywhere}.st-t table{min-width:0;width:100%}.st-t :is(th,td){padding:8px 5px;font-size:12px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sl-t{min-width:0;width:100%;table-layout:fixed}.sl-t td{overflow-wrap:break-word;vertical-align:middle}.sl-t th:last-child{width:34%}.sl-t.con-ec th:nth-child(2){width:52px}.sl-t.con-ec th:last-child{width:106px}.sl-t.con-ec td:first-child{text-wrap:balance}.sl-t.con-ec td.n{white-space:normal}.sl-t .ec-b{width:44px;height:44px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#128c4a;border-color:#9fd5b4;background:#effaf3}.sl-t .ec-b svg{width:22px;height:22px}
+.solo-pesaje .sl-t :is(th,td){padding:10px 6px}.solo-pesaje .sl-t.con-ec :is(th,td){padding:10px 3px}.solo-pesaje .sl-t.con-ec td{font-size:13.5px}.solo-pesaje .sl-t.con-ec td.n{font-size:12.5px;white-space:normal;line-height:1.3}.solo-pesaje .sl-t.con-ec th:last-child{width:98px}.solo-pesaje .sl-t.con-ec td.nl{font-size:12px;letter-spacing:-.2px}.solo-pesaje .sl-t td{font-size:14px}.solo-pesaje .sl-t td.n{font-size:13.5px;white-space:nowrap}
 .solo-pesaje #sh-c table{min-width:0;width:100%}.solo-pesaje #sh-c :is(th,td){padding:8px 4px;font-size:12px}
 .ch-item{display:flex;flex-direction:column;min-width:0}.ch-item .ch-card{flex:none;border-radius:8px 8px 0 0}
 .acc{flex:1;border:1px solid rgba(255,255,255,.14);border-top:0;border-radius:0 0 8px 8px;padding:4px 14px}.acc:empty{display:none}.acc-n{margin:10px 0;font-size:13px}
@@ -1526,6 +1529,24 @@ async function verTicketDespacho(d){
   fin();const f=d.fecha.split('-').reverse().join('/'),hv=d.producto==='huevo',cant=`${num(d.envases)} ${hv?(hjCfg()?'jabas':'huevos'):ENV[d.producto]+'s'}`;
   modalImagen({titulo:'Ticket de despacho',cv,nom:`ticket-${c.nombre.replace(/[^\w]+/g,'-')}-${d.fecha}.png`,resumen:`${c.nombre} · ${KG(d.neto)} kg · ${S$(d.importe)}`,
     texto:[`Cliente: ${c.nombre}`,`Producto: ${PRODN(d)}`,`Fecha: ${f}`,`Cantidad: ${cant}`,`P. Neto: ${KG(d.neto)} kg`,`Precio: ${S$(d.precio)}`,`Monto a Pagar: ${S$(d.importe)}`].join('\n')})}
+/* ---- S.config.saldosCompartir: en Saldos, botón Compartir con el estado de cuenta de HOY del cliente (kardex ticket de la fecha de hoy:
+   despachos, a cuenta y saldo total). Si hoy no tuvo movimientos sale solo su saldo ---- */
+const ecHoy=()=>!!S.config.saldosCompartir;
+function estadoHoyHTML(cid,F){const h=kardexTicket(cid,F,F,{edit:false,totales:false});if(h.includes('tk-box'))return h;
+  const c=S.clientes[cid],s=saldoAl(cid,F),N=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),neg=esc((NEGS[NEG]?.negocio||S.config.negocio||'').toUpperCase());
+  return `<div class="kx-wrap" style="border:0;background:none"><div class="tk-list"><div class="tk-box"><table class="${S.config.ticketLineas?'tk tk-l2':'tk'}"><tbody class="day">${S.config.logoArriba?`<tr><td colspan="3" class="tk-logo"><img src="${S.config.logoArriba}" alt="${neg}"></td></tr>`:`<tr><td colspan="3" class="tk-neg">${neg}</td></tr>`}
+    <tr class="tk-inf"><td colspan="3"><b>Cliente :</b> ${esc(c.nombre)}</td></tr><tr class="tk-inf"><td colspan="3" style="padding-bottom:8px"><b>Fecha :</b> ${F.split('-').reverse().join('/')}</td></tr>
+    <tr><td colspan="3" style="padding:12px 10px;font-size:14px;color:#444;border-top:2px solid #111">Sin despachos ni pagos hoy</td></tr><tr class="tk-row tk-st"><td colspan="2">${s<-0.004?'Saldo a favor':'Saldo total'}</td><td>${N(Math.abs(s))}</td></tr></tbody></table></div></div></div>`}
+async function verEstadoHoy(cid){
+  const c=S.clientes[cid];if(!c){toast('No se encontró ese cliente');return}
+  const F=today(),fin=trabajando('Preparando el estado de cuenta…'),box=document.createElement('div');let cv;
+  try{await cargarLib(LIB_H2C);box.className='kx-export tkm';box.style.padding='10px';box.innerHTML=estadoHoyHTML(cid,F);document.body.appendChild(box);
+    await Promise.all([...box.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    cv=await window.html2canvas(box,{scale:2,backgroundColor:'#ffffff',logging:false,windowWidth:box.scrollWidth+40});
+  }catch(_){fin();toast('No se pudo crear el estado de cuenta. Revisa tu conexión e inténtalo otra vez.');return}finally{box.remove()}
+  fin();const d=diasKardex(cid).find(x=>x.fecha===F),s=saldoAl(cid,F),f=F.split('-').reverse().join('/'),sT=v=>v<-0.004?'A favor '+S$(-v):S$(Math.max(0,v));
+  modalImagen({titulo:'Estado de cuenta de hoy',cv,nom:`estado-${c.nombre.replace(/[^\w]+/g,'-')}-${F}.png`,resumen:`${c.nombre} · Saldo total ${sT(s)}`,
+    texto:[`Estado de cuenta`,`Cliente: ${c.nombre}`,`Fecha: ${f}`,...(d?[`Saldo anterior: ${sT(d.anterior)}`,`Despachado hoy: ${S$(d.importe)}`,`A cuenta hoy: ${S$(d.acuenta)}`]:[]),`Saldo total: ${sT(s)}`].join('\n')})}
 /* ---- COBRANZA del usuario de pesaje: solo cliente y monto; fecha de hoy y medio fijo ---- */
 V.cobropes={
   mount(el){el.innerHTML=headHTML('Cobranza','')+`<form class="panel" id="cp2-f" autocomplete="off"><label class="f">Cliente<select id="cp2-c"></select></label><div class="hint" id="cp2-s" aria-live="polite"></div>
@@ -1575,11 +1596,11 @@ V.stockh={
 const sinTildes=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 V.saldos={
   mount(el){el.innerHTML=headHTML('Saldos de clientes','')+`<div class="panel"><label class="f">Buscar cliente<input type="search" id="sl-q" placeholder="Escribe el nombre" autocomplete="off"></label><p class="hint" id="sl-n" style="margin:10px 0 8px" aria-live="polite"></p><div id="sl-l"></div></div>`;
-    $('#sl-q',el).oninput=()=>this.refresh(el)},
+    $('#sl-q',el).oninput=()=>this.refresh(el);$('#sl-l',el).onclick=e=>{const b=e.target.closest('[data-ech]');if(b)verEstadoHoy(b.dataset.ech)};if(ecHoy())cargarLib(LIB_H2C).catch(()=>{})},
   refresh(el){const q=sinTildes($('#sl-q',el).value).split(/\s+/).filter(Boolean),todos=list('clientes');
     const cs=todos.filter(c=>{const n=sinTildes(c.nombre);return q.every(w=>n.includes(w))}).sort(sortName);
     $('#sl-n',el).textContent=q.length?`${cs.length} de ${todos.length} clientes`:`${todos.length} cliente${todos.length===1?'':'s'}`;
-    $('#sl-l',el).innerHTML=cs.length?`<table class="sl-t"><thead><tr><th>Cliente</th><th class="n">Saldo</th></tr></thead><tbody>${cs.map(c=>{const s=saldoCliente(c.id);return `<tr><td>${esc(c.nombre)}</td><td class="n ${s>0.004?'debe':s<-0.004?'haber':''}">${s<-0.004?`A favor ${S$(-s)}`:S$(Math.max(0,s))}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${todos.length?'Ningún cliente con ese nombre.':'Aún no hay clientes registrados.'}</div>`}
+    $('#sl-l',el).innerHTML=cs.length?`<table class="sl-t${ecHoy()?' con-ec':''}"><thead><tr><th>Cliente</th>${ecHoy()?'<th><span class="sr-only">Estado de cuenta</span></th>':''}<th class="n">Saldo</th></tr></thead><tbody>${cs.map(c=>{const s=saldoCliente(c.id);return `<tr><td${ecHoy()&&Math.max(...c.nombre.split(/\s+/).map(w=>w.length))>11?' class="nl"':''}>${esc(c.nombre)}</td>${ecHoy()?`<td><button type="button" class="sm ec-b" data-ech="${c.id}" title="Compartir estado de cuenta de hoy" aria-label="Compartir estado de cuenta de hoy de ${esc(c.nombre)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></td>`:''}<td class="n ${s>0.004?'debe':s<-0.004?'haber':''}">${s<-0.004?`A favor ${S$(-s)}`:S$(Math.max(0,s))}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${todos.length?'Ningún cliente con ese nombre.':'Aún no hay clientes registrados.'}</div>`}
 };
 
 /* ---- PESAJE ---- */
