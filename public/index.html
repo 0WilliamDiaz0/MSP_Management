@@ -288,6 +288,8 @@ table.pes.ch{table-layout:fixed;width:100%;min-width:0}table.pes.ch th{white-spa
 .dh-hv.sin-nh .c-nh{display:none!important}
 table.pes.ch.sin-nh th:nth-child(2){width:42%}table.pes.ch.sin-nh th:nth-child(3){width:auto}table.pes.ch.sin-nh th:nth-child(4){width:44px}
 .hj-t{margin-bottom:4px}.hj-t span{flex:1 1 0;width:auto;font-weight:600;padding-right:8px}.hj-t span:first-child{flex:0 0 18px;padding:0}.hj-t span:last-child{flex:0 0 38px;padding:0}
+.cta-l{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.cta-l button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px;font-size:18px;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-align:left}.cta-l button.on{border-color:var(--accent);background:var(--warn-soft)}.cta-l b{font-family:var(--f-mono,monospace);font-size:15px}
+table.pes.sin-env #p-brutocol{width:auto}table.pes.sin-env input.num{width:100%;max-width:none}
 .pes-pick button{padding:12px 16px}
 .pes-pick button span{font-size:22px}
 .combo{position:relative;min-width:0}
@@ -515,6 +517,7 @@ table.kx{border-collapse:collapse;width:100%;min-width:1180px;font-size:13.5px;c
   .solo-pesaje #p-hoy .dh-tj tbody td:nth-child(3){grid-column:1/-1;background:none;padding:0 0 2px;margin-top:-6px;font-size:12px;font-weight:500;color:var(--muted)}
   .solo-pesaje #p-hoy .dh-tj tbody td:nth-child(n+4):nth-child(-n+12)::before{display:block;font-family:var(--f-body);font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px}
   .solo-pesaje #p-hoy .dh-tj td:nth-child(4)::before{content:"N° jabas"}.solo-pesaje #p-hoy .dh-tj td:nth-child(5)::before{content:"N° bandejas"}.solo-pesaje #p-hoy .dh-tj td:nth-child(7)::before{content:"Peso bruto kg"}.solo-pesaje #p-hoy .dh-tj td:nth-child(8)::before{content:"Tara kg"}.solo-pesaje #p-hoy .dh-tj td:nth-child(9)::before{content:"Devolución kg"}.solo-pesaje #p-hoy .dh-tj td:nth-child(10)::before{content:"Peso neto kg"}.solo-pesaje #p-hoy .dh-tj td:nth-child(12)::before{content:"Importe"}
+  .solo-pesaje #p-hoy .dh-tj tbody tr.pv td:is(:nth-child(7),:nth-child(8),:nth-child(9)){display:none}
   .solo-pesaje #p-hoy .dh-tj tbody td:is(:nth-child(8),:nth-child(9)):empty::after{content:"0.00"}
   .solo-pesaje #p-hoy .dh-tj tbody td:nth-child(13){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:none;padding:0}.solo-pesaje #p-hoy .dh-tj tbody td:nth-child(13):empty{display:none}
   .solo-pesaje #p-hoy .dh-tj td:nth-child(13) button{width:100%;margin:0;min-height:44px;padding:8px 4px;font-size:14px;text-align:center;justify-content:center;border:1px solid var(--line)}
@@ -525,6 +528,7 @@ table.kx{border-collapse:collapse;width:100%;min-width:1180px;font-size:13.5px;c
   .solo-pesaje #ej-r .line span:last-child{white-space:normal;text-align:right}
   .solo-pesaje table.pes:has(#p-avescol:not([hidden])):has(#p-netocol[hidden]) thead th:nth-child(2){width:25%}.solo-pesaje table.pes:has(#p-netocol[hidden]) #p-avescol:not([hidden]){width:28%}.solo-pesaje table.pes:has(#p-avescol:not([hidden])):has(#p-netocol[hidden]) #p-brutocol{width:34%}
   .solo-pesaje table.pes.sin-nh thead th:nth-child(2){width:43%}.solo-pesaje table.pes.sin-nh #p-brutocol{width:auto}.solo-pesaje table.pes.sin-nh th:last-child{width:40px}
+  .solo-pesaje table.pes.sin-env #p-brutocol{width:auto!important}.solo-pesaje table.pes.sin-env th:last-child,.solo-pesaje table.pes.sin-env td:last-child{width:44px}
   .solo-pesaje table.pes input::placeholder{font-size:12px}.ej-p.hj input::placeholder{font-size:11px}
   .solo-pesaje #p-hoy table:not(.dh-hv,.dh-tj) td:last-child{white-space:normal!important;text-align:center}
   .solo-pesaje #p-hoy table:not(.dh-hv,.dh-tj) td:last-child button{display:block;width:100%;margin:2px 0;padding:5px 2px;font-size:11px}
@@ -562,9 +566,25 @@ const fdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y.sl
 const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const hora=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-const PROD={vivo:'Pollo vivo',beneficiado:'Pollo beneficiado',gallina:'Gallina',huevo:'Huevo',rosado:'Huevo rosado',pardo:'Huevo pardo'};
-const ENV={vivo:'jaba',beneficiado:'bandeja',gallina:'bandeja',huevo:'huevo'};
-const PRODC={vivo:'Pollo vivo',beneficiado:'Beneficiado',gallina:'Gallina',huevo:'Huevo',rosado:'Huevo rosado',pardo:'Huevo pardo'};
+const PROD={vivo:'Pollo vivo',beneficiado:'Pollo beneficiado',gallina:'Gallina',huevo:'Huevo',rosado:'Huevo rosado',pardo:'Huevo pardo',pavo:'Pavo'};
+const ENV={vivo:'jaba',beneficiado:'bandeja',gallina:'bandeja',huevo:'huevo',pavo:'bandeja'};
+const PRODC={vivo:'Pollo vivo',beneficiado:'Beneficiado',gallina:'Gallina',huevo:'Huevo',rosado:'Huevo rosado',pardo:'Huevo pardo',pavo:'Pavo'};
+/* ---- S.config.pavo: el negocio vende también PAVO, con cuenta aparte del pollo ----
+   Despachos y compras de pavo: producto 'pavo' (solo peso neto y precio). Pagos de clientes de la cuenta de pavo: linea 'pavo' (sin linea = pollo).
+   Proveedores de pavo: linea 'pavo'. Los clientes son los mismos; su saldo y su kardex van separados por cuenta ('pollo' | 'pavo').
+   En las funciones de saldo y kardex, L = cuenta; sin L se suma todo (así trabajan los demás negocios). */
+const pavoOn=()=>!!S.config.pavo;
+const lineas=()=>pavoOn()?['pollo','pavo']:[undefined];
+const linD=x=>x&&(x.producto==='pavo'||x.linea==='pavo')?'pavo':'pollo';
+const enL=(x,L)=>!L||linD(x)===L;
+const linP=prod=>pavoOn()?(prod==='pavo'?'pavo':'pollo'):undefined;
+const pillL=L=>L?` <span class="pill ${L==='pavo'?'p-warn':'p-n'}">${L==='pavo'?'Pavo':'Pollo'}</span>`:'';
+let kxL='pollo',pvL='pollo',cobL='pollo',gasL='pollo',ganL='pavo';
+const linK=()=>pavoOn()?kxL:undefined;
+/* cliente + cuenta en una sola clave: 'id' (pollo) o 'id|pavo' */
+const claveL=(cid,L)=>L==='pavo'?cid+'|pavo':cid;
+function selCli(k){const[id,l]=String(k).split('|');cliSel=id;kxL=l==='pavo'?'pavo':'pollo'}
+const segL=(id,L)=>`<div class="seg full" id="${id}">${[['pollo','Pollo'],['pavo','Pavo']].map(([k,t])=>`<button type="button" data-ln="${k}" class="${k===L?'on':''}">${t}</button>`).join('')}</div>`;
 const SUB={limpio:'Limpio',merma:'Beneficiado + merma'};
 /* nombre del producto de un despacho, con su subproducto si es beneficiado */
 /* en el kardex: beneficiado cuenta pollos, vivo cuenta jabas */
@@ -583,7 +603,7 @@ function aplicarNombres(){const nb=S.config.nombreBenef;PROD.beneficiado=nb||'Po
 const hvN=d=>d.sub==='pardo'?'Huevo pardo':d.sub==='rosado'?'Huevo rosado':'Huevo';
 /* producto de una compra: con tipo de huevo si lo tiene */
 const PRODCP=c=>c.producto==='huevo'&&c.sub?hvN(c):PROD[c.producto];
-const PRODN=d=>d.producto==='huevo'?hvN(d):d.producto==='gallina'?'Gallina':d.producto==='beneficiado'&&S.config.nombreBenef?S.config.nombreBenef:d.producto==='beneficiado'?(d.sub==='merma'?'Beneficiado + merma':'Beneficiado limpio'):'Pollo vivo';
+const PRODN=d=>d.producto==='pavo'?'Pavo':d.producto==='huevo'?hvN(d):d.producto==='gallina'?'Gallina':d.producto==='beneficiado'&&S.config.nombreBenef?S.config.nombreBenef:d.producto==='beneficiado'?(d.sub==='merma'?'Beneficiado + merma':'Beneficiado limpio'):'Pollo vivo';
 const MEDIOS=['Efectivo','Yape','Plin','BCP','BBVA','Interbank','Scotiabank','BanBif','Caja municipal','Otro'];
 const CAT_GASTO=['Combustible','Chofer','Peajes','Personal / jornales','Mantenimiento vehículo','Alquiler','Hielo y limpieza','Servicios','Otros'];
 
@@ -622,11 +642,11 @@ function strip(o){const c={...o};delete c.id;return c}
 function precioVigente(fecha=today()){
   const ids=Object.keys(S.precios).filter(k=>k<=fecha).sort();
   const p=ids.length?S.precios[ids[ids.length-1]]:null;
-  return {vivo:p?num(p.vivo):0,beneficiado:p?num(p.beneficiado):0,gallina:p?num(p.gallina):0,huevo:p?num(p.huevo):0,...(hvP()?Object.fromEntries(TIPOS_HV.map(k=>{const i=ids.filter(x=>num(S.precios[x][k])>0).pop();return [k,i?num(S.precios[i][k]):p?num(p.huevo):0]})):{}),fecha:p?p.id:null};
+  return {vivo:p?num(p.vivo):0,beneficiado:p?num(p.beneficiado):0,gallina:p?num(p.gallina):0,huevo:p?num(p.huevo):0,...(hvP()?Object.fromEntries(TIPOS_HV.map(k=>{const i=ids.filter(x=>num(S.precios[x][k])>0).pop();return [k,i?num(S.precios[i][k]):p?num(p.huevo):0]})):{}),...(pavoOn()?{pavo:num(S.precios[ids.filter(x=>num(S.precios[x].pavo)>0).pop()]?.pavo)}:{}),fecha:p?p.id:null};
 }
 /* documento de precios de una fecha, listo para modificar (si no existe, parte de los precios vigentes) */
 function docPrecio(fecha){const v=precioVigente(fecha),d=S.precios[fecha]?strip(S.precios[fecha]):{vivo:v.vivo,beneficiado:v.beneficiado,gallina:v.gallina,huevo:v.huevo,cambios:[]};
-  if(hvP())TIPOS_HV.forEach(k=>{if(!(num(d[k])>0))d[k]=v[k]});return d}
+  if(hvP())TIPOS_HV.forEach(k=>{if(!(num(d[k])>0))d[k]=v[k]});if(pavoOn()&&!(num(d.pavo)>0)&&v.pavo)d.pavo=v.pavo;return d}
 const difsDe=(c,prod)=>(c.difs&&(c.difs[prod]||(esTH(prod)&&c.difs.huevo)))||[];
 function difCli(c,prod,fecha=today()){if(!c)return 0;
   let v=c['dif_'+prod]!==undefined?num(c['dif_'+prod]):num(c.ajuste);
@@ -681,25 +701,25 @@ async function cambiarPrecio(prod,nuevo,motivo,fecha=today(),recalc=false){
   if(plan.length){const r=await aplicarPlan(plan);msg+=` · ${r.n} despachos recalculados (${fmtDif(r.dif)})`}
   toast(msg);
 }
-function movimientosCliente(cid){
+function movimientosCliente(cid,L){
   const c=S.clientes[cid]; const rows=[];
-  if(c&&num(c.saldoInicial)) rows.push({fecha:c.fechaSaldo||'2000-01-01',ts:0,tipo:'Saldo inicial',det:'Saldo anterior al sistema',cargo:num(c.saldoInicial)>0?num(c.saldoInicial):0,abono:num(c.saldoInicial)<0?-num(c.saldoInicial):0});
-  list('despachos').filter(d=>d.clienteId===cid).forEach(d=>rows.push({fecha:d.fecha,ts:d.ts||0,tipo:'Despacho',col:'despachos',id:d.id,det:`${PRODN(d)} · ${d.envases} ${ENV[d.producto]}s · ${KG(d.neto)} kg × ${S$(d.precio)}`,cargo:num(d.importe),abono:0,ej:d.ejemplo,d}));
-  list('pagos').filter(p=>p.clienteId===cid).forEach(p=>rows.push({fecha:p.fecha,ts:p.ts||0,tipo:'Pago',col:'pagos',id:p.id,det:p.medio+(p.ref?' · '+p.ref:''),cargo:0,abono:num(p.monto),ej:p.ejemplo,p}));
+  if(c&&L!=='pavo'&&num(c.saldoInicial)) rows.push({fecha:c.fechaSaldo||'2000-01-01',ts:0,tipo:'Saldo inicial',det:'Saldo anterior al sistema',cargo:num(c.saldoInicial)>0?num(c.saldoInicial):0,abono:num(c.saldoInicial)<0?-num(c.saldoInicial):0});
+  list('despachos').filter(d=>d.clienteId===cid&&enL(d,L)).forEach(d=>rows.push({fecha:d.fecha,ts:d.ts||0,tipo:'Despacho',col:'despachos',id:d.id,det:`${PRODN(d)} · ${d.producto==='pavo'?'':`${d.envases} ${ENV[d.producto]}s · `}${KG(d.neto)} kg × ${S$(d.precio)}`,cargo:num(d.importe),abono:0,ej:d.ejemplo,d}));
+  list('pagos').filter(p=>p.clienteId===cid&&enL(p,L)).forEach(p=>rows.push({fecha:p.fecha,ts:p.ts||0,tipo:'Pago',col:'pagos',id:p.id,det:p.medio+(p.ref?' · '+p.ref:''),cargo:0,abono:num(p.monto),ej:p.ejemplo,p}));
   rows.sort((a,b)=>(a.tipo==='Saldo inicial'?-1:0)-(b.tipo==='Saldo inicial'?-1:0)||(a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.ts-b.ts));
   if(rows[0]&&rows[0].tipo==='Saldo inicial'&&rows[1]&&rows[1].fecha<rows[0].fecha)rows[0].fecha=rows[1].fecha;
   let s=0; rows.forEach(r=>{s=r2(s+r.cargo-r.abono);r.saldo=s});
   return rows;
 }
 /* kardex por día, formato planilla: un bloque por fecha con despachos, pesos y pagos */
-function diasKardex(cid){
+function diasKardex(cid,L){
   const c=S.clientes[cid]; const by={};
   const day=f=>by[f]||(by[f]={fecha:f,desp:[],pagos:[],inicial:0});
-  list('despachos').filter(d=>d.clienteId===cid).forEach(d=>day(d.fecha).desp.push(d));
-  list('pagos').filter(p=>p.clienteId===cid).forEach(p=>day(p.fecha).pagos.push(p));
+  list('despachos').filter(d=>d.clienteId===cid&&enL(d,L)).forEach(d=>day(d.fecha).desp.push(d));
+  list('pagos').filter(p=>p.clienteId===cid&&enL(p,L)).forEach(p=>day(p.fecha).pagos.push(p));
   const days=Object.values(by).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   /* el saldo inicial es lo que se debía ANTES del primer movimiento: entra como SALDO ANTERIOR del primer día */
-  const ini=c?num(c.saldoInicial):0, fIni=(c&&c.fechaSaldo)||'2000-01-01';
+  const ini=c&&L!=='pavo'?num(c.saldoInicial):0, fIni=(c&&c.fechaSaldo)||'2000-01-01';
   if(ini){if(!days.length||fIni<days[0].fecha)days.unshift({fecha:fIni,desp:[],pagos:[],inicial:ini,solo:true});else days[0].inicial=ini}
   let s=0;
   days.forEach(d=>{d.desp.sort((a,b)=>(a.ts||0)-(b.ts||0));d.pagos.sort((a,b)=>(a.ts||0)-(b.ts||0));
@@ -709,8 +729,8 @@ function diasKardex(cid){
 }
 const fechaLarga=f=>{const s=new Date(f+'T12:00:00').toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return s.replace(/ de ([a-záéíóú])/g,(m,l)=>' de '+l.toUpperCase())};
 /* kardex simplificado (por negocio): Fecha · Peso neto · Precio · Importe del día · Saldo anterior · A cuenta · Saldo total */
-function kardexSimple(cid,desde,hasta,{edit=true,totales=true}={}){
-  const c=S.clientes[cid]; const all=diasKardex(cid); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
+function kardexSimple(cid,desde,hasta,{edit=true,totales=true,L}={}){
+  const c=S.clientes[cid]; const all=diasKardex(cid,L); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
   const antes=all.filter(d=>d.fecha<desde); const saldoPrev=antes.length?antes[antes.length-1].total:0; const NC=edit?8:7;
   const hdr=f=>`<tr class="hdr"><th>Fecha</th><th>Peso neto</th><th class="c-red">Precio</th><th class="c-imp">Importe del día</th><th class="c-ant">Saldo anterior</th><th>A cuenta</th><th class="c-red">Saldo total</th>${edit?`<th>${f?`<button type="button" class="copy" data-copy="${f}" title="Copiar este día para pegar en Excel">Copiar</button>`:''}</th>`:''}</tr>`;
   const body=days.map((d,di)=>{const n=Math.max(1,d.desp.length),rows=[];
@@ -721,14 +741,14 @@ function kardexSimple(cid,desde,hasta,{edit=true,totales=true}={}){
     return `<tbody class="day">${di?`<tr class="sep"><td colspan="${NC}"></td></tr>`:''}${hdr(d.fecha)}${rows.join('')}</tbody>`}).join('');
   const kg=days.reduce((a,d)=>a+d.desp.reduce((b,x)=>b+num(x.neto),0),0),tv=days.reduce((a,d)=>a+d.importe,0),tp=days.reduce((a,d)=>a+d.acuenta,0);
   const foot=days.length&&totales?`<tfoot><tr><td class="fecha">Totales del periodo</td><td>${KG(kg)}</td><td></td><td style="text-align:right">${S$(tv)}</td><td style="text-align:right">${S$(saldoPrev)}</td><td style="text-align:right">${S$(tp)}</td><td class="total">${S$(days[days.length-1].total)}</td>${edit?'<td></td>':''}</tr></tfoot>`:'';
-  return `<div class="kx-wrap"><table class="kx kx-simple"><caption>${esc(c.nombre)}</caption>${body||`<tbody class="day">${hdr('')}<tr><td colspan="${NC}" class="empty">Sin movimientos entre el ${fdate(desde)} y el ${fdate(hasta)}.${saldoPrev?` Saldo a esa fecha: ${S$(saldoPrev)}.`:''}</td></tr></tbody>`}${foot}</table>${marcaAgua(380)}</div>`;
+  return `<div class="kx-wrap"><table class="kx kx-simple"><caption>${esc(c.nombre)}${L==='pavo'?' · PAVO':''}</caption>${body||`<tbody class="day">${hdr('')}<tr><td colspan="${NC}" class="empty">Sin movimientos entre el ${fdate(desde)} y el ${fdate(hasta)}.${saldoPrev?` Saldo a esa fecha: ${S$(saldoPrev)}.`:''}</td></tr></tbody>`}${foot}</table>${marcaAgua(380)}</div>`;
 }
 /* logo del negocio (Ajustes) en la esquina superior izquierda del kardex */
 /* S.config.logoArriba (imagen, data URL): logo que ya trae el nombre; va encima del kardex ticket, en vez del nombre y de la marca de agua */
 const marcaAgua=(w=260)=>S.config.logo&&!S.config.logoArriba?`<img class="kx-wm" src="${S.config.logo}" alt="" style="width:${w}px">`:'';
 /* kardex tipo ticket (por negocio): un ticket por despacho, sin aves, merma ni n° de despacho */
-function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null}={}){
-  const c=S.clientes[cid]; const all=ticket?[{fecha:ticket.fecha,desp:[ticket],pagos:[],anterior:0,acuenta:0,importe:num(ticket.importe),total:0}]:diasKardex(cid); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
+function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null,L}={}){
+  const c=S.clientes[cid]; const all=ticket?[{fecha:ticket.fecha,desp:[ticket],pagos:[],anterior:0,acuenta:0,importe:num(ticket.importe),total:0}]:diasKardex(cid,L); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
   const antes=all.filter(d=>d.fecha<desde); const saldoPrev=antes.length?antes[antes.length-1].total:0;
   const N=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const neg=esc((NEGS[NEG]?.negocio||S.config.negocio||NEGS[NEG]?.nombre||'').toUpperCase());
@@ -762,8 +782,8 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null}={}){
       const ult=i===d.desp.length-1, ac=ult?d.acuenta:0, tot=r2(s+num(x.importe)-ac);
       /* negocio con "ticket sin pesadas": sin tabla de jabas/bandejas, peso bruto y tara; primero P. Neto y luego Devolución */
       tks.push(`<div class="tk-box"><table class="${tkc}"><tbody class="day">${head(d.fecha,(x.producto==='huevo'?hvN(x):PROD[x.producto]).toUpperCase())}
-        ${S.config.ticketSinPesadas?`<tr class="tk-row tk-sp"><td colspan="2">P. Neto</td><td>${N(x.neto)}</td></tr>
-        <tr class="tk-row"><td colspan="2">Devolución</td><td>${N(x.dev)}</td></tr>`:x.producto==='huevo'?`<tr class="tk-th"><th>${hjCfg()?'Jabas':'Huevos'}</th><th colspan="2">Peso Neto</th></tr>
+        ${S.config.ticketSinPesadas||x.producto==='pavo'?`<tr class="tk-row tk-sp"><td colspan="2">P. Neto</td><td>${N(x.neto)}</td></tr>${x.producto==='pavo'?'':`
+        <tr class="tk-row"><td colspan="2">Devolución</td><td>${N(x.dev)}</td></tr>`}`:x.producto==='huevo'?`<tr class="tk-th"><th>${hjCfg()?'Jabas':'Huevos'}</th><th colspan="2">Peso Neto</th></tr>
         ${ps.map(q=>`<tr><td>${q.e}</td><td colspan="2">${N(q.b)}</td></tr>`).join('')}
         ${conSuma(ps.length)?`<tr class="tk-tot"><td>${env}</td><td colspan="2">${N(x.neto)}</td></tr>`:''}
         <tr class="tk-row tk-nl${conSuma(ps.length)?'':' tk-sp'}"><td colspan="2">P. Neto</td><td>${N(x.neto)}</td></tr>`:`<tr class="tk-th"><th>${ENV[x.producto]==='bandeja'?'Bandejas':'Jabas'}</th><th>Peso Bruto</th><th>Peso Tara</th></tr>
@@ -776,7 +796,7 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null}={}){
         ${ticket?'':fila('Saldo total',N(tot),'tk-st')}
         ${edit?`<tr class="tk-act"><td colspan="3"><button class="xs" data-ejab="${x.id}">Editar</button> <button class="xs" data-del="despachos:${x.id}">Anular</button></td></tr>`:''}</tbody></table>${marcaAgua(230)}</div>`);
       s=tot});
-    if(!d.desp.length&&pagos.length)tks.push(`<div class="tk-box"><table class="${tkc}"><tbody class="day">${head(d.fecha,'')}${fila('Saldo',N(d.anterior),'tk-sa')}${fila('A cuenta','− '+N(d.acuenta),'tk-nl')}
+    if(!d.desp.length&&pagos.length)tks.push(`<div class="tk-box"><table class="${tkc}"><tbody class="day">${head(d.fecha,L==='pavo'?'PAVO':'')}${fila('Saldo',N(d.anterior),'tk-sa')}${fila('A cuenta','− '+N(d.acuenta),'tk-nl')}
       ${pagos.map(p=>`<tr class="tk-pg"><td colspan="2" style="text-align:left">${esc(p.medio)}${p.ref?' #op '+esc(p.ref):''}</td><td>${N(p.monto)}${edit?` <button class="xs" data-del="pagos:${p.id}" title="Anular pago">✕</button>`:''}</td></tr>`).join('')}
       ${fila('Saldo total',N(d.total),'tk-st')}</tbody></table>${marcaAgua(200)}</div>`)});
   const tv=days.reduce((a,d)=>a+d.importe,0),tp=days.reduce((a,d)=>a+d.acuenta,0),kg=days.reduce((a,d)=>a+d.desp.reduce((b,x)=>b+num(x.neto),0),0);
@@ -787,8 +807,8 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null}={}){
    una franja de SALDO ANTERIOR antes de cada día y SALDO TOTAL del día en la última columna */
 const fCortaKx=f=>{const d=new Date(f+'T12:00:00'),[y,m,dd]=f.split('-');return `${['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()]} ${dd}/${m}/${y.slice(2)}`};
 const fPerKx=f=>{const[y,m,d]=f.split('-');return `${d}/${m}/${y.slice(2)}`};
-function kardexEstado(cid,desde,hasta,{edit=true,totales=true}={}){
-  const c=S.clientes[cid]; const all=diasKardex(cid); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
+function kardexEstado(cid,desde,hasta,{edit=true,totales=true,L}={}){
+  const c=S.clientes[cid]; const all=diasKardex(cid,L); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
   const antes=all.filter(d=>d.fecha<desde); const saldoPrev=antes.length?antes[antes.length-1].total:0;
   const N=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const P=v=>(+num(v).toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -796,7 +816,7 @@ function kardexEstado(cid,desde,hasta,{edit=true,totales=true}={}){
   const neg=esc(NEGS[NEG]?.negocio||S.config.negocio||NEGS[NEG]?.nombre||'MSP Management');
   const ini=desde<'2001'?(days[0]?.fecha||hasta):desde;
   const aPagar=days.length?days[days.length-1].total:saldoPrev;
-  const head=`<div class="ec-top">${S.config.logo?`<img class="ec-logo" src="${S.config.logo}" alt="Logo">`:''}<div class="ec-tit"><div class="ec-neg">${neg}</div><div class="ec-sub">ESTADO DE CUENTA</div>
+  const head=`<div class="ec-top">${S.config.logo?`<img class="ec-logo" src="${S.config.logo}" alt="Logo">`:''}<div class="ec-tit"><div class="ec-neg">${neg}</div><div class="ec-sub">ESTADO DE CUENTA${L==='pavo'?' · PAVO':''}</div>
     <div class="ec-meta"><div><span>Cliente</span><b>${esc(c.nombre)}</b></div><div><span>Periodo</span><b>${fPerKx(ini)} al ${fPerKx(hasta)}</b></div></div></div>
     <div class="ec-pagar"><span>SALDO A PAGAR</span><b>S/ ${N(aPagar)}</b></div></div>`;
   const thead=`<thead><tr><th class="l">Fecha</th><th class="c">Producto</th><th>${lblKx(days.length===1?days[0]:null,c).replace('#','')}</th><th>Peso bruto</th>${ST?'':'<th>Tara</th>'}<th>Dev.</th><th>Neto kg</th><th>Precio</th><th>Importe</th><th>A cuenta</th><th></th></tr></thead>`;
@@ -815,11 +835,11 @@ function kardexEstado(cid,desde,hasta,{edit=true,totales=true}={}){
   const vacio=`<tbody class="day"><tr><td colspan="${NC}" class="empty">Sin movimientos entre el ${fdate(desde<'2001'?ini:desde)} y el ${fdate(hasta)}.${saldoPrev?` Saldo a esa fecha: ${S$(saldoPrev)}.`:''}</td></tr></tbody>`;
   return `<div class="ec">${head}<div class="ec-scroll"><table class="ec-t">${thead}${body||vacio}${foot}</table></div></div>`;
 }
-function kardexPlanilla(cid,desde,hasta,{edit=true,totales=true}={}){
-  if(S.config.kardexEstado)return kardexEstado(cid,desde,hasta,{edit,totales});
-  if(S.config.kardexTicket)return kardexTicket(cid,desde,hasta,{edit,totales});
-  if(S.config.kardexSimple)return kardexSimple(cid,desde,hasta,{edit,totales});
-  const c=S.clientes[cid]; const all=diasKardex(cid); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
+function kardexPlanilla(cid,desde,hasta,{edit=true,totales=true,L}={}){
+  if(S.config.kardexEstado)return kardexEstado(cid,desde,hasta,{edit,totales,L});
+  if(S.config.kardexTicket)return kardexTicket(cid,desde,hasta,{edit,totales,L});
+  if(S.config.kardexSimple)return kardexSimple(cid,desde,hasta,{edit,totales,L});
+  const c=S.clientes[cid]; const all=diasKardex(cid,L); const days=all.filter(d=>inRange(d.fecha,desde,hasta));
   const antes=all.filter(d=>d.fecha<desde); const saldoPrev=antes.length?antes[antes.length-1].total:0;
   const ST=sinTaraKx(c,all); const tdT=ST?'':'<td></td>';
   /* negocio con "ocultar pollos": el kardex de beneficiado no muestra la columna #Pollos */
@@ -842,12 +862,12 @@ function kardexPlanilla(cid,desde,hasta,{edit=true,totales=true}={}){
     return `<tbody class="day">${di?`<tr class="sep"><td colspan="${NC}"></td></tr>`:''}${hdr(d.fecha,lblKx(d,c))}${rows.join('')}</tbody>`}).join('');
   const tv=days.reduce((a,d)=>a+d.importe,0), tp=days.reduce((a,d)=>a+d.acuenta,0), kg=days.reduce((a,d)=>a+d.desp.reduce((b,x)=>b+num(x.neto),0),0), jb=days.reduce((a,d)=>a+d.desp.reduce((b,x)=>b+cantKx(x),0),0);
   const foot=days.length&&totales?`<tfoot><tr><td class="fecha">Totales del periodo</td><td></td>${SP?'':`<td>${jb}</td>`}<td colspan="2"></td>${tdT}<td></td><td>${KG(kg)}</td><td></td><td style="text-align:right">${S$(tv)}</td><td style="text-align:right">${S$(saldoPrev)}</td>${OS?'':'<td></td>'}<td style="text-align:right">${S$(tp)}</td><td class="total">${S$(days[days.length-1].total)}</td>${edit?'<td></td>':''}</tr></tfoot>`:'';
-  return `<div class="kx-wrap"><table class="kx"><caption>${esc(c.nombre)}</caption>${body||`<tbody class="day">${hdr('',lblKx(null,c))}<tr><td colspan="${NC}" class="empty">Sin movimientos entre el ${fdate(desde)} y el ${fdate(hasta)}.${saldoPrev?` Saldo a esa fecha: ${S$(saldoPrev)}.`:''}</td></tr></tbody>`}${foot}</table>${marcaAgua(380)}</div>`;
+  return `<div class="kx-wrap"><table class="kx"><caption>${esc(c.nombre)}${L==='pavo'?' · PAVO':''}</caption>${body||`<tbody class="day">${hdr('',lblKx(null,c))}<tr><td colspan="${NC}" class="empty">Sin movimientos entre el ${fdate(desde)} y el ${fdate(hasta)}.${saldoPrev?` Saldo a esa fecha: ${S$(saldoPrev)}.`:''}</td></tr></tbody>`}${foot}</table>${marcaAgua(380)}</div>`;
 }
-function saldoCliente(cid){const m=movimientosCliente(cid);return m.length?m[m.length-1].saldo:0}
+function saldoCliente(cid,L){const m=movimientosCliente(cid,L);return m.length?m[m.length-1].saldo:0}
 /* antigüedad: aplica abonos a los cargos más antiguos (FIFO) */
-function antiguedad(cid,ref=today()){
-  const m=movimientosCliente(cid); let abonos=m.reduce((a,r)=>a+r.abono,0);
+function antiguedad(cid,ref=today(),L){
+  const m=movimientosCliente(cid,L); let abonos=m.reduce((a,r)=>a+r.abono,0);
   const pend=[];
   m.filter(r=>r.cargo>0).forEach(r=>{const use=Math.min(abonos,r.cargo);abonos-=use;const rest=r2(r.cargo-use);if(rest>0.004)pend.push({fecha:r.fecha,monto:rest})});
   const b={a7:0,a15:0,a30:0,mas:0}; let oldest=null;
@@ -915,7 +935,7 @@ function makeCombo(sel){
 /* beneficiado y gallina los compran los mismos clientes */
 const grpT=t=>t==='gallina'?'beneficiado':(t||'vivo');
 /* S.config.clientesTodos: cualquier cliente compra cualquier producto (sin separar clientes por tipo) */
-const mismoTipo=(c,t)=>!!S.config.clientesTodos||grpT(c.tipo)===grpT(t);
+const mismoTipo=(c,t)=>!!S.config.clientesTodos||t==='pavo'||grpT(c.tipo)===grpT(t);
 function clienteOpts(sel,{blank='Selecciona un cliente',tipo=''}={}){
   const v=sel.value; const cs=list('clientes').filter(c=>!tipo||!c.tipo||mismoTipo(c,tipo)).sort(sortName);
   sel.innerHTML=`<option value="">${blank}</option>`+cs.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('');
@@ -923,9 +943,9 @@ function clienteOpts(sel,{blank='Selecciona un cliente',tipo=''}={}){
   if(sel._combo)setTimeout(()=>sel._combo.sync());
 }
 function provOpts(sel){
-  const v=sel.value; const ps=list('proveedores').filter(p=>!p.interno).sort(sortName);
+  const v=sel.value; const ps=list('proveedores').filter(p=>!p.interno&&(!pavoOn()||linD(p)===pvL)).sort(sortName);
   sel.innerHTML='<option value="">Selecciona un proveedor</option>'+ps.map(p=>`<option value="${p.id}">${esc(p.nombre)}</option>`).join('');
-  sel.value=S.proveedores[v]?v:'';
+  sel.value=ps.some(p=>p.id===v)?v:'';
 }
 const ej=o=>o&&o.ejemplo?' <span class="pill p-ej">ejemplo</span>':'';
 function kardexTable(rows,{onDel}={}){
@@ -1047,7 +1067,7 @@ async function reporteDiaPDF(F){
     const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}); const PW=210,M=14,W=PW-2*M;
     const n2=v=>num(v).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}), sol=v=>(num(v)<-0.004?'-':'')+'S/ '+n2(Math.abs(v)), kg=v=>n2(v);
     const INK=[22,32,43],MUT=[110,120,130],LINE=[222,227,232],ACC=[214,149,0],GREEN=[30,122,70],RED=[200,40,30],SOFT=[246,247,249];
-    const neg=NEGS[NEG]||{}; const PK=prodsNeg(); const prodN=d=>d.producto==='huevo'?hvN(d):d.producto==='gallina'?'Gallina':d.producto==='beneficiado'&&S.config.nombreBenef?S.config.nombreBenef:d.producto==='beneficiado'?(d.sub==='merma'?'Benef. + merma':'Benef. limpio'):'Pollo vivo';
+    const neg=NEGS[NEG]||{}; const PK=prodsNeg(); const prodN=d=>d.producto==='pavo'?'Pavo':d.producto==='huevo'?hvN(d):d.producto==='gallina'?'Gallina':d.producto==='beneficiado'&&S.config.nombreBenef?S.config.nombreBenef:d.producto==='beneficiado'?(d.sub==='merma'?'Benef. + merma':'Benef. limpio'):'Pollo vivo';
     /* datos */
     const C=costoLocal(F);
     const ds=list('despachos').filter(d=>d.fecha===F).sort((a,b)=>(a.ts||0)-(b.ts||0));
@@ -1056,7 +1076,7 @@ async function reporteDiaPDF(F){
     const vendido=ds.reduce((a,d)=>a+num(d.importe),0), kgV=ds.reduce((a,d)=>a+num(d.neto),0), cobrado=ps.reduce((a,p)=>a+num(p.monto),0), gastos=gs.reduce((a,g)=>a+num(g.monto),0);
     const gan={}; PK.forEach(k=>{const x=ds.filter(d=>d.producto===k),cu=C.n?C.prod[k].costo:0;const kgk=x.reduce((a,d)=>a+num(d.neto),0),vt=x.reduce((a,d)=>a+num(d.importe),0),ct=kgk*cu;gan[k]={n:x.length,kg:kgk,venta:vt,cu,costo:ct,g:vt-ct,mkg:kgk?(vt-ct)/kgk:0}});
     const SIMPLE=!!S.config.gananciaSimple, GS=gananciaSimpleDatos(F);
-    const G=SIMPLE?GS.g:PK.reduce((a,k)=>a+gan[k].g,0);
+    const G=SIMPLE?GS.total:PK.reduce((a,k)=>a+gan[k].g,0);
     /* encabezado */
     pdf.setFillColor(...ACC); pdf.rect(M,12,3,16,'F');
     pdf.setTextColor(...INK); pdf.setFont('helvetica','bold'); pdf.setFontSize(18); pdf.text(neg.negocio||neg.nombre||'Negocio',M+7,19);
@@ -1080,13 +1100,15 @@ async function reporteDiaPDF(F){
       didParseCell:d=>{const cs=colStyles[d.column.index];if(d.section!=='body'&&cs&&cs.halign)d.cell.styles.halign=cs.halign;if(extra.didParseCell)extra.didParseCell(d)}});y=pdf.lastAutoTable.finalY+9};
     const R_=i=>({[i]:{halign:'right'}}), right=(...ix)=>Object.assign({},...ix.map(R_));
     /* 0. gastos (antes de la ganancia, porque entran en el costo puesto en local) */
-    if(gs.length){seccion('Gastos del día',gs.length+' registros');tabla(['Concepto','Descripción','Monto'],gs.map(g=>[g.categoria||'',g.descripcion||'',sol(g.monto)]),['Total','',sol(gastos)],right(2))}
+    if(gs.length){seccion('Gastos del día',gs.length+' registros');tabla(['Concepto','Descripción','Monto'],gs.map(g=>[(g.categoria||'')+(pavoOn()&&linD(g)==='pavo'?' (PAVO)':''),g.descripcion||'',sol(g.monto)]),['Total','',sol(gastos)],right(2))}
     /* 1. ganancia */
-    if(SIMPLE){seccion('Ganancia del día',S.config.sinSobrante?'Venta - compra - gastos':'Venta - compra (ajustada por sobrante) - gastos');
+    if(SIMPLE){seccion(GS.pavo?'Ganancia de pollo':'Ganancia del día',S.config.sinSobrante?'Venta - compra - gastos':'Venta - compra (ajustada por sobrante) - gastos');
       tabla(['Concepto','Kg','Monto'],[['Venta del día ('+GS.nd+' despachos)',kg(GS.kgv),sol(GS.venta)],['Compra a proveedores ('+GS.nc+' guías)',kg(GS.kgc),sol(-GS.compra)],
         ...(GS.ayer.kg?[['Compra a SOBRANTE (stock de ayer a '+n2(GS.ayer.pr)+'/kg'+(GS.rep?', repesado':'')+')',kg(GS.rep?GS.rep.kg:GS.ayer.kg),sol(-GS.ayer.val)]]:[]),...(GS.hoy.kg?[['Sobrante para mañana ('+(GS.hoy.jabas?GS.hoy.jabas+' jabas, '+kg(GS.hoy.bruto)+' bruto - '+kg(GS.hoy.tara)+' tara, ':'')+'a '+n2(GS.hoy.pr)+'/kg)',kg(GS.hoy.kg),sol(GS.hoy.val)]]:[]),
         ['Ganancia bruta','',sol(GS.bruta)],['Gastos del día','',sol(-GS.gastos)]],['Ganancia neta','',sol(GS.neta)],{1:{halign:'right'},2:{halign:'right'}},
         {didParseCell:d=>{if(d.section==='foot'&&d.column.index===2)d.cell.styles.textColor=GS.g<0?RED:GREEN}});
+      if(GS.pavo&&GS.pavo.hay){const Q=GS.pavo;if(y>232){pdf.addPage();y=18}seccion('Ganancia de pavo','Venta - compra - gastos de pavo');
+        tabla(['Concepto','Kg','Monto'],[['Venta de pavo ('+Q.nd+' despachos)',kg(Q.kgv),sol(Q.venta)],['Compra de pavo ('+Q.nc+' guías)',kg(Q.kgc),sol(-Q.compra)],['Ganancia bruta','',sol(Q.bruta)],['Gastos de pavo ('+Q.ng+')','',sol(-Q.gastos)],['Ganancia neta de pavo','',sol(Q.g)],['Ganancia neta de pollo','',sol(GS.g)]],['Ganancia total del día','',sol(GS.total)],right(1,2),{didParseCell:d=>{if(d.section==='foot'&&d.column.index===2)d.cell.styles.textColor=GS.total<0?RED:GREEN}})}
       /* S.config.reporteStock: en vez del rendimiento sale el stock general de huevo y el efectivo del usuario de pesaje */
       if(S.config.reporteStock){const jb=v=>num(v).toLocaleString('es-PE',{maximumFractionDigits:2}),grs=[['rosado','Rosado'],['pardo','Pardo'],...(stockHuevoDatos(F,'').n?[['','Sin tipo']]:[]),[undefined,'Total']].map(([k,t])=>({t,x:stockHuevoDatos(F,k)}));
         if(y>232){pdf.addPage();y=18}
@@ -1113,15 +1135,15 @@ async function reporteDiaPDF(F){
       {didParseCell:d=>{if(d.section==='body'&&d.column.index>=5){const v=PK.map(k=>gan[k])[d.row.index];if(v)d.cell.styles.textColor=v.g<0?RED:GREEN;d.cell.styles.fontStyle='bold'}}});}
     /* 2. clientes del día: despacho + cobranza + saldo en una sola tabla */
     const ayer=addDays(F,-1);
-    const sc=list('clientes').map(c=>{const dd=ds.filter(d=>d.clienteId===c.id),pp=ps.filter(p=>p.clienteId===c.id);
+    const sc=list('clientes').flatMap(c=>lineas().map(L=>({c,L}))).map(({c,L})=>{const dd=ds.filter(d=>d.clienteId===c.id&&enL(d,L)),pp=ps.filter(p=>p.clienteId===c.id&&enL(p,L));
       const neto=dd.reduce((a,d)=>a+num(d.neto),0),dp=dd.reduce((a,d)=>a+num(d.importe),0),cb=pp.reduce((a,p)=>a+num(p.monto),0);
-      return {c,dd,neto,pr:neto?dp/neto:0,dp,cb,medios:[...new Set(pp.map(p=>(p.medio||'').toUpperCase()))].join(' · '),ant:saldoAl(c.id,ayer),fin:saldoAl(c.id,F)}})
+      return {c,L,dd,neto,pr:neto?dp/neto:0,dp,cb,medios:[...new Set(pp.map(p=>(p.medio||'').toUpperCase()))].join(' · '),ant:saldoAl(c.id,ayer,L),fin:saldoAl(c.id,F,L)}})
       .filter(x=>Math.abs(x.ant)>0.004||x.dp||x.cb||Math.abs(x.fin)>0.004)
       .sort((a,b)=>(b.dd.length?1:0)-(a.dd.length?1:0)||b.fin-a.fin);
     const sm=k=>sc.reduce((a,x)=>a+x[k],0);
     seccion('Clientes del día',`${ds.length} despachos · ${ps.length} pagos · saldo final = anterior + despachado - cobrado`);
     if(sc.length)tabla(['Cliente','Neto kg','Precio','Saldo anterior','Despachado','Cobrado','Saldo final'],
-      sc.map(x=>[x.c.nombre,x.neto?kg(x.neto):'',x.pr?n2(x.pr):'',sol(x.ant),x.dp?sol(x.dp):'',x.cb?sol(x.cb):'',sol(x.fin)]),
+      sc.map(x=>[x.c.nombre+(x.L==='pavo'?' (PAVO)':''),x.neto?kg(x.neto):'',x.pr?n2(x.pr):'',sol(x.ant),x.dp?sol(x.dp):'',x.cb?sol(x.cb):'',sol(x.fin)]),
       ['Total',kg(sm('neto')),'',sol(sm('ant')),sol(sm('dp')),sol(sm('cb')),sol(sm('fin'))],
       {0:{cellWidth:38},1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right',fontStyle:'bold'}},
       {didParseCell:d=>{if(d.section==='body'){const x=sc[d.row.index];if(!x)return;if(!x.dd.length&&d.column.index<3)d.cell.styles.textColor=MUT;
@@ -1137,7 +1159,7 @@ async function reporteDiaPDF(F){
         ['Total','','',...(q?[cl.reduce((a,c)=>a+num(chCfg()?c.huevos:c.aves),0)||'']:[]),cl.reduce((a,c)=>a+num(c.jabas),0)||'',kg(cl.reduce((a,c)=>a+num(c.kg),0)),'',sol(cl.reduce((a,c)=>a+num(c.importe),0)),''],{0:{cellWidth:'wrap'},2:{cellWidth:22},...Object.fromEntries([3,4,5,6,7].slice(0,4+q).map(i=>[i,{halign:'right',cellWidth:'wrap'}])),[7+q]:{cellWidth:34}},{didParseCell:d=>{if(d.column.index===0||d.column.index>=3&&d.column.index<=6+q)d.cell.styles.overflow='visible'}})}
       else{pdf.setFontSize(9);pdf.setTextColor(...MUT);pdf.text('Sin compras registradas este día.',M,y+4);y+=12}}
     seccion('Saldos con proveedores','Saldo final = anterior + compras del día - pagos  ·  ( - ) = a tu favor');
-    if(pv.length)tabla(['Proveedor','Saldo anterior','Compras del día','Pagos','Saldo final'],pv.map(x=>[x.p.nombre,sol(x.ant),x.imp?sol(x.imp):'',x.pag?sol(x.pag):'',sol(x.fin)]),
+    if(pv.length)tabla(['Proveedor','Saldo anterior','Compras del día','Pagos','Saldo final'],pv.map(x=>[x.p.nombre+(pavoOn()&&linD(x.p)==='pavo'?' (PAVO)':''),sol(x.ant),x.imp?sol(x.imp):'',x.pag?sol(x.pag):'',sol(x.fin)]),
       pv.length>1?['Total',sol(pv.reduce((a,x)=>a+x.ant,0)),sol(pv.reduce((a,x)=>a+x.imp,0)),sol(pv.reduce((a,x)=>a+x.pag,0)),sol(pv.reduce((a,x)=>a+x.fin,0))]:null,{...right(1,2,3),4:{halign:'right',fontStyle:'bold'}},
       {didParseCell:d=>{if(d.section==='body'&&d.column.index===4){const x=pv[d.row.index];if(x)d.cell.styles.textColor=x.fin<-0.004?GREEN:INK}}});
     else{pdf.setFontSize(9);pdf.setTextColor(...MUT);pdf.text('Sin saldos con proveedores.',M,y+4);y+=12}
@@ -1174,7 +1196,7 @@ async function exportarDespachosPDF(F,prod,cli){
     await descargar2(`despachos-${prod||'ambos'}-${F}${cli&&S.clientes[cli]?'-'+S.clientes[cli].nombre.replace(/[^\w]+/g,'-'):''}.pdf`,blob);
   }catch(_){fin();toast('No se pudo crear el PDF. Revisa tu conexión e inténtalo otra vez.')}
 }
-function saldoAl(cid,f){const m=movimientosCliente(cid).filter(r=>r.fecha<=f);return m.length?m[m.length-1].saldo:0}
+function saldoAl(cid,f,L){const m=movimientosCliente(cid,L).filter(r=>r.fecha<=f);return m.length?m[m.length-1].saldo:0}
 function costoLocal(f){
   const cs=list('compras').filter(c=>c.fecha===f), gs=list('gastos').filter(g=>g.fecha===f);
   const kgT=cs.reduce((a,c)=>a+num(c.kg),0), impT=cs.reduce((a,c)=>a+num(c.importe),0), gas=gs.reduce((a,g)=>a+num(g.monto),0), gkg=kgT?gas/kgT:0;
@@ -1188,17 +1210,20 @@ function costoLocal(f){
 /* ganancia simple (por negocio): venta del día − compra del día */
 /* sobrante: kg que quedan sin vender al cierre del día. Se valoran al precio indicado (por defecto, el precio
    promedio de compra de ese día), se descuentan de la compra de hoy y pasan como costo al día siguiente */
-function precioCompraDia(F){const cs=list('compras').filter(c=>c.fecha===F),kg=cs.reduce((a,c)=>a+num(c.kg),0);return kg?cs.reduce((a,c)=>a+num(c.importe),0)/kg:0}
+function precioCompraDia(F){const cs=list('compras').filter(c=>c.fecha===F&&enL(c,linP(''))),kg=cs.reduce((a,c)=>a+num(c.kg),0);return kg?cs.reduce((a,c)=>a+num(c.importe),0)/kg:0}
 /* S.config.sinSobrante: negocio sin sobrantes (huevo): no hay sobrante de hoy ni de ayer, repesaje ni rendimiento */
 function sobranteDe(F){const o=S.config.sinSobrante?null:(S.config.sobrantes||{})[F];if(!o)return {kg:0,pr:0,val:0,jabas:0,bruto:0,tara:0};const kg=num(o.kg),pr=num(o.pr)||precioCompraDia(F);return {kg,pr,val:r2(kg*pr),jabas:num(o.jabas),bruto:num(o.bruto),tara:num(o.tara)}}
-function gananciaSimpleDatos(F){const ds=list('despachos').filter(d=>d.fecha===F),cs=list('compras').filter(c=>c.fecha===F&&!c.sobrante),gs=list('gastos').filter(g=>g.fecha===F);
+/* con S.config.pavo la cuenta del día (sobrante, gastos, rendimiento) es la del pollo; el pavo va aparte en .pavo y .total suma los dos */
+function gananciaSimpleDatos(F){const LP=linP(''),ds=list('despachos').filter(d=>d.fecha===F&&enL(d,LP)),cs=list('compras').filter(c=>c.fecha===F&&!c.sobrante&&enL(c,LP)),gs=list('gastos').filter(g=>g.fecha===F&&enL(g,LP));
   const sobC=S.config.sinSobrante?null:list('compras').find(c=>c.fecha===F&&c.sobrante);
   const venta=ds.reduce((a,d)=>a+num(d.importe),0),kgv=ds.reduce((a,d)=>a+num(d.neto),0),compra=cs.reduce((a,c)=>a+num(c.importe),0),kgc=cs.reduce((a,c)=>a+num(c.kg),0),gastos=gs.reduce((a,g)=>a+num(g.monto),0);
   const hoy=sobranteDe(F), ayer=sobranteDe(addDays(F,-1)); const rep=S.config.sinSobrante?null:repesajeDe(F);
   if(sobC){ayer.kg=ayer.kg||num(sobC.kg);ayer.pr=num(sobC.precio);ayer.val=num(sobC.importe)}
   else if(ayer.kg&&rep&&rep.pr){ayer.pr=rep.pr;ayer.val=r2(ayer.kg*rep.pr)}
   const costo=compra+ayer.val-hoy.val, bruta=venta-costo, neta=bruta-gastos; const kgAyer=sobC?num(sobC.kg):rep?rep.kg:ayer.kg; const kgDisp=kgc+(ayer.kg?kgAyer:0)-hoy.kg;
-  return {venta,kgv,compra,kgc,gastos,hoy,ayer,rep,costo,bruta,neta,g:neta,kgDisp,rend:kgDisp>0?kgv/kgDisp*100:0,nd:ds.length,nc:cs.length,ng:gs.length}}
+  let pavo=null;if(pavoOn()){const dp=list('despachos').filter(d=>d.fecha===F&&linD(d)==='pavo'),cp=list('compras').filter(c=>c.fecha===F&&linD(c)==='pavo'),gp=list('gastos').filter(g=>g.fecha===F&&linD(g)==='pavo'),sm=(a,k)=>r2(a.reduce((t,x)=>t+num(x[k]),0));
+    pavo={venta:sm(dp,'importe'),kgv:sm(dp,'neto'),compra:sm(cp,'importe'),kgc:sm(cp,'kg'),gastos:sm(gp,'monto'),nd:dp.length,nc:cp.length,ng:gp.length};pavo.bruta=r2(pavo.venta-pavo.compra);pavo.g=r2(pavo.bruta-pavo.gastos);pavo.hay=!!(pavo.nd||pavo.nc||pavo.ng)}
+  return {pavo,total:neta+(pavo?pavo.g:0),venta,kgv,compra,kgc,gastos,hoy,ayer,rep,costo,bruta,neta,g:neta,kgDisp,rend:kgDisp>0?kgv/kgDisp*100:0,nd:ds.length,nc:cs.length,ng:gs.length}}
 async function guardarSobrante(F,jabas,bruto,pr,tuIn,pes){
   const so={...(S.config.sobrantes||{})}; jabas=num(jabas); bruto=r2(num(bruto)); const tu=r2(num(tuIn))||num(S.config.taraJaba)||6.8, tara=r2(jabas*tu), kg=r2(bruto-tara); pr=num(pr)||precioCompraDia(F);
   if(bruto>0&&kg<=0){toast('Con esa tara el peso neto queda en cero. Revisa jabas y peso bruto.');return}
@@ -1208,7 +1233,7 @@ async function guardarSobrante(F,jabas,bruto,pr,tuIn,pes){
 }
 function gananciaSimpleHTML(F,dh){
   const T=gananciaSimpleDatos(F); if(iniCli)return '<div class="empty">La ganancia se calcula para todo el negocio. Quita el filtro de cliente para verla.</div>';
-  if(!T.nd&&!T.nc&&!T.ayer.kg)return `<div class="empty">No hay despachos ni compras el ${fdate(F)}.</div>`;
+  if(!T.nd&&!T.nc&&!T.ayer.kg&&!(T.pavo&&T.pavo.hay))return `<div class="empty">No hay despachos ni compras el ${fdate(F)}.</div>`;
   const cls=v=>v<0?'debe':'haber',sg=v=>(v<0?'− ':'')+S$(Math.abs(v)), pc=precioCompraDia(F);
   return `<div class="gan-grid gan-1"><div class="gan-card"><h3>Cómo se calcula</h3>
     <div class="costo-calc" style="font-size:14.5px;gap:7px">
@@ -1229,10 +1254,11 @@ function gananciaSimpleHTML(F,dh){
       <button type="button" class="sm" id="sob-save">${T.hoy.kg?'Actualizar sobrante':'Guardar sobrante'}</button>${T.hoy.kg?'<button type="button" class="sm ghost" id="sob-del" style="color:var(--debe,#b42318)">Quitar sobrante</button>':''}</div>
       <div class="hint" id="sob-calc"></div></div>`}
     ${!T.nc?'<p class="hint" style="margin:6px 0 0">Aún no registras la compra de este día en Proveedores.</p>':''}</div>
-    <div class="gan-card total"><h3>Ganancia neta del día</h3><div class="gan-big ${cls(T.neta)}">${sg(T.neta)}</div>
+    <div class="gan-card total"><h3>Ganancia neta ${T.pavo?'de pollo':'del día'}</h3><div class="gan-big ${cls(T.neta)}">${sg(T.neta)}</div>
       <div class="costo-calc"><div><span>Ganancia bruta</span><span>${sg(T.bruta)}</span></div><div><span>Gastos del día</span><span>− ${S$(T.gastos)}</span></div><div class="tot"><span>Neta</span><span>${sg(T.neta)}</span></div></div>
-      <p class="hint" style="margin:6px 0 0">Venta − compra${S.config.sinSobrante?'':' (ajustada por el pollo sobrante)'} − gastos del día.</p></div></div>${T.kgv>0?(()=>{
-    const cu=(T.costo+T.gastos)/T.kgv, fil=list('despachos').filter(d=>d.fecha===F).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(d=>{const kg=num(d.neto),pr=kg?num(d.importe)/kg:num(d.precio),mkg=pr-cu;return {d,pr,mkg,gan:r2(num(d.importe)-kg*cu)}});
+      <p class="hint" style="margin:6px 0 0">Venta − compra${S.config.sinSobrante?'':' (ajustada por el pollo sobrante)'} − gastos del día.</p></div></div>${T.pavo&&T.pavo.hay?`<div class="gan-grid gan-1" style="margin-top:12px"><div class="gan-card"><h3>Pavo</h3><div class="costo-calc" style="font-size:14.5px;gap:7px"><div><span>Venta de pavo (${T.pavo.nd} despachos · ${KG(T.pavo.kgv)} kg)</span><span>${S$(T.pavo.venta)}</span></div><div><span>− Compra de pavo (${T.pavo.nc} guías · ${KG(T.pavo.kgc)} kg)</span><span>− ${S$(T.pavo.compra)}</span></div><div class="tot"><span>= Ganancia bruta</span><span class="${cls(T.pavo.bruta)}">${sg(T.pavo.bruta)}</span></div><div><span>− Gastos de pavo (${T.pavo.ng})</span><span>− ${S$(T.pavo.gastos)}</span></div><div class="tot"><span>= Ganancia neta de pavo</span><span class="${cls(T.pavo.g)}">${sg(T.pavo.g)}</span></div></div></div>
+    <div class="gan-card total"><h3>Ganancia total del día</h3><div class="gan-big ${cls(T.total)}">${sg(T.total)}</div><div class="costo-calc"><div><span>Pollo</span><span>${sg(T.neta)}</span></div><div><span>Pavo</span><span>${sg(T.pavo.g)}</span></div></div></div></div>`:''}${T.kgv>0?(()=>{
+    const cu=(T.costo+T.gastos)/T.kgv, fil=list('despachos').filter(d=>d.fecha===F&&enL(d,linP(''))).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(d=>{const kg=num(d.neto),pr=kg?num(d.importe)/kg:num(d.precio),mkg=pr-cu;return {d,pr,mkg,gan:r2(num(d.importe)-kg*cu)}});
     return `<details style="margin-top:4px"><summary class="hint" style="cursor:pointer">Ver ganancia por despacho</summary><p class="hint" style="margin:6px 0 0">Costo local por kg = (compra${S.config.sinSobrante?'':' ajustada por sobrante'} ${S$(T.costo)} + gastos ${S$(T.gastos)}) ÷ ${KG(T.kgv)} kg vendidos = ${cu.toFixed(4)}. La suma de las ganancias da la ganancia neta del día.</p><div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Cliente</th><th>Producto</th><th class="n">Env.</th><th class="n">Kg neto</th><th class="n">Precio cliente</th><th class="n">Costo local</th><th class="n">Margen/kg</th><th class="n">Ganancia</th></tr></thead><tbody>${fil.map(f=>`<tr><td>${esc(S.clientes[f.d.clienteId]?.nombre||'—')}</td><td>${PRODN(f.d)}</td><td class="n">${f.d.envases}</td><td class="n">${KG(f.d.neto)}</td><td class="n">${f.pr.toFixed(2)}</td><td class="n">${cu.toFixed(4)}</td><td class="n ${cls(f.mkg)}">${(f.mkg>=0?'+':'−')+Math.abs(f.mkg).toFixed(4)}</td><td class="n ${cls(f.gan)}">${sg(f.gan)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><b>Total</b></td><td class="n"><b>${KG(T.kgv)}</b></td><td colspan="3"></td><td class="n ${cls(T.neta)}"><b>${sg(T.neta)}</b></td></tr></tfoot></table></div></details>`})():''}`;
 }
 /* repesaje del sobrante del día anterior: entra como compra (inventario) del día; el costo es el valor con que se
@@ -1278,9 +1304,10 @@ function sobCalc(el){const c=$('#sob-calc',el);if(!c)return;const jb=num($('#sob
   if(!br){c.textContent='Anota las jabas y el peso bruto que sobraron; la tara se descuenta sola ('+tu+' kg por jaba).';return}
   const tara=r2(jb*tu),kg=r2(br-tara);c.innerHTML=`${KG(br)} bruto − ${jb} × ${tu} (${KG(tara)} tara) = <b>${KG(kg)} kg neto</b> × ${pr.toFixed(2)} = <b>${S$(r2(kg*pr))}</b>`}
 /* nombre corto y color de cada producto para historiales y gráficos */
-const PRODS1=k=>({vivo:'Vivo',beneficiado:S.config.nombreBenef||'Benef.',gallina:'Gallina',huevo:'Huevo',rosado:'Rosado',pardo:'Pardo'})[k]||k;
-const PCOL={vivo:'var(--accent)',beneficiado:'var(--ink)',gallina:'var(--debe)',huevo:'var(--haber)',rosado:'#e0916b',pardo:'#7d4420'};
-const prodsNeg=()=>S.config.soloProd?[S.config.soloProd]:Array.isArray(S.config.prods)&&S.config.prods.length?S.config.prods:['vivo','beneficiado'];
+const PRODS1=k=>({vivo:'Vivo',beneficiado:S.config.nombreBenef||'Benef.',gallina:'Gallina',huevo:'Huevo',rosado:'Rosado',pardo:'Pardo',pavo:'Pavo'})[k]||k;
+const PCOL={vivo:'var(--accent)',beneficiado:'var(--ink)',gallina:'var(--debe)',huevo:'var(--haber)',rosado:'#e0916b',pardo:'#7d4420',pavo:'#7a4fa3'};
+const prodsNeg=()=>pavoOn()?[...prodsBase(),'pavo']:prodsBase();
+const prodsBase=()=>S.config.soloProd?[S.config.soloProd]:Array.isArray(S.config.prods)&&S.config.prods.length?S.config.prods:['vivo','beneficiado'];
 /* S.config.huevoPrecios: el huevo tiene un precio base y un diferencial de cliente por cada tipo. En los precios se usan las claves
    'rosado' y 'pardo' en lugar de 'huevo' (precios/<fecha>.rosado, c.difs.pardo); si aún no existen, vale lo que había en 'huevo' */
 const TIPOS_HV=['rosado','pardo'],hvP=()=>!!S.config.huevoPrecios,esTH=k=>k==='rosado'||k==='pardo';
@@ -1381,15 +1408,15 @@ V.inicio={
     const dh=list('despachos').filter(d=>d.fecha===F&&fc(d)).sort((a,b)=>(b.ts||0)-(a.ts||0));
     const ph=list('pagos').filter(p=>p.fecha===F&&fc(p)); const gh=list('gastos').filter(g=>g.fecha===F);
     const cls=iniCli?[S.clientes[iniCli]]:list('clientes');
-    const cxc=cls.reduce((a,c)=>a+Math.max(0,saldoAl(c.id,F)),0);
+    const cxc=cls.reduce((a,c)=>a+lineas().reduce((t,L)=>t+Math.max(0,saldoAl(c.id,F,L)),0),0);
     const kg=dh.reduce((a,d)=>a+num(d.neto),0), jb=dh.reduce((a,d)=>a+num(d.envases),0);
     $('#k',el).innerHTML=[
       ['Vendido',S$(dh.reduce((a,d)=>a+num(d.importe),0)),`${KG(kg)} kg · ${jb} jabas · ${dh.length} despachos`],
       ['Cobrado',S$(ph.reduce((a,p)=>a+num(p.monto),0)),`${ph.length} pagos recibidos`,'haber'],
-      [iniCli?'Saldo al cierre':'Por cobrar al cierre',S$(cxc),iniCli?esc(S.clientes[iniCli].nombre):`${cls.filter(c=>saldoAl(c.id,F)>0.004).length} clientes con saldo`,'debe'],
+      [iniCli?'Saldo al cierre':'Por cobrar al cierre',S$(cxc),iniCli?esc(S.clientes[iniCli].nombre):`${cls.filter(c=>lineas().some(L=>saldoAl(c.id,F,L)>0.004)).length} clientes con saldo`,'debe'],
       ...(iniCli?[]:[['Gastos',S$(gh.reduce((a,g)=>a+num(g.monto),0)),`${gh.length} registros`]])
     ].map(([n,v,s,c])=>`<div class="kpi"><h3>${n}</h3><div class="v ${c||''}">${v}</div><div class="n">${s}</div></div>`).join('');
-    $('#ini-clibox',el).innerHTML=iniCli?`<div class="panel"><div class="panel-h"><h2>Movimiento del día · ${esc(S.clientes[iniCli].nombre)}</h2><button class="sm" data-cli="${iniCli}">Ver kardex completo</button></div>${kardexPlanilla(iniCli,F,F,{edit:false})}</div>`:'';
+    $('#ini-clibox',el).innerHTML=iniCli?`<div class="panel"><div class="panel-h"><h2>Movimiento del día · ${esc(S.clientes[iniCli].nombre)}</h2><button class="sm" data-cli="${iniCli}">Ver kardex completo</button></div>${lineas().filter(L=>L!=='pavo'||diasKardex(iniCli,L).length).map(L=>(L?`<h3 style="margin:10px 0 6px">${L==='pavo'?'Pavo':'Pollo'}</h3>`:'')+kardexPlanilla(iniCli,F,F,{edit:false,L})).join('')}</div>`:'';
     {const on=!!S.config.stockHuevo;$('#ini-stock-p',el).hidden=!on;if(on)$('#ini-stock',el).innerHTML=stockTiposHTML(F)}
     // costo puesto en local
     const C=costoLocal(F);
@@ -1411,8 +1438,8 @@ V.inicio={
     $('#pp',el).innerHTML=p.fecha?`<div class="grid ${prodsPr().length>2?'g3':'g2'}" style="gap:12px">${prodsPr().map(k=>`<div><h3>${PROD[k]} · base S/ por kg</h3><div class="price-big">${p[k].toFixed(2)}</div>${iniCli?`<div class="hint">${esc(S.clientes[iniCli].nombre)}: ${precioCliente(iniCli,k,F).toFixed(2)}</div>`:''}</div>`).join('')}</div>
       <p class="hint" style="margin:0">${dayDoc?`${(dayDoc.cambios||[]).length} cambios registrados ese día.`:`Vigente desde el ${fdate(p.fecha)}.`}</p>`
       :'<div class="empty">No hay precio registrado para esta fecha.</div>';
-    const deu=list('clientes').map(c=>({c,s:saldoAl(c.id,F),a:antiguedad(c.id,F)})).filter(x=>x.s>0.004).sort((a,b)=>b.s-a.s).slice(0,8);
-    $('#deu',el).innerHTML=deu.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Atraso</th><th class="n">Saldo al ${fdate(F)}</th></tr></thead><tbody>${deu.map(x=>`<tr class="click" data-cli="${x.c.id}"><td>${esc(x.c.nombre)}${ej(x.c)}</td><td>${agePill(x.a.dias)}</td><td class="n debe">${S$(x.s)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ningún cliente debía a esa fecha.</div>';
+    const deu=list('clientes').flatMap(c=>lineas().map(L=>({c,L,s:saldoAl(c.id,F,L),a:antiguedad(c.id,F,L)}))).filter(x=>x.s>0.004).sort((a,b)=>b.s-a.s).slice(0,8);
+    $('#deu',el).innerHTML=deu.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Atraso</th><th class="n">Saldo al ${fdate(F)}</th></tr></thead><tbody>${deu.map(x=>`<tr class="click" data-cli="${claveL(x.c.id,x.L)}"><td>${esc(x.c.nombre)}${pillL(x.L)}${ej(x.c)}</td><td>${agePill(x.a.dias)}</td><td class="n debe">${S$(x.s)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ningún cliente debía a esa fecha.</div>';
     $('#dh-t',el).textContent=(esHoy?'Despachos de hoy':'Despachos del '+fdate(F))+(iniCli?' · '+S.clientes[iniCli].nombre:'');
     $('#dh',el).innerHTML=despTable(dh.filter(d=>!iniProd||d.producto===iniProd));
   }
@@ -1426,7 +1453,7 @@ function despTable(rows,{del=false}={}){
       rows.map(d=>`<tr><td class="mono">${fdate(d.fecha)} ${d.hora||''}</td><td>${esc(S.clientes[d.clienteId]?.nombre||'(cliente eliminado)')}${ej(d)}</td><td>${PRODN(d)}</td><td class="n">${n0(d.envases)}</td><td class="n c-nh">${n0(d.nHuevos)||'—'}</td><td class="n">${KG(d.neto)}${(d.pesadas||[]).length>1?`<div class="pes-mini">${d.pesadas.map(p=>KG(p.bruto)).join(' · ')}</div>`:''}</td><td class="n">${num(d.precio).toFixed(2)}</td><td class="n">${S$(d.importe)}</td>${del?`<td style="white-space:nowrap">${SES&&SES.solo==='pesaje'&&d.fecha!==today()?'':`${tkDesp()?`<button class="sm ghost tkd" data-tkd="${d.id}">Ticket</button> `:''}<button class="sm ghost" data-ejab="${d.id}">Editar</button> <button class="dan sm" data-del="despachos:${d.id}">Anular</button>`}</td>`:''}</tr>`).join('')
       }</tbody><tfoot><tr><td colspan="3">Total</td><td class="n">${n0(sm(d=>d.envases))||0}</td><td class="n c-nh">${n0(sm(d=>d.nHuevos))||'—'}</td><td class="n">${KG(sm(d=>d.neto))}</td><td></td><td class="n">${S$(sm(d=>d.importe))}</td>${del?'<td></td>':''}</tr></tfoot></table></div>`}
   return `<div class="tbl-wrap"><table${S.config.despachosTarjetas?' class="dh-tj"':''}><thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th class="n">Jabas</th><th class="n">Bandejas</th><th class="n">Aves</th><th class="n">Peso bruto kg</th><th class="n">Tara kg</th><th class="n">Dev kg</th><th class="n">Neto kg</th><th class="n">Precio</th><th class="n">Importe</th>${del?'<th></th>':''}</tr></thead><tbody>${
-   rows.map(d=>`<tr><td class="mono">${fdate(d.fecha)} ${d.hora||''}</td><td>${esc(S.clientes[d.clienteId]?.nombre||'(cliente eliminado)')}${ej(d)}</td><td>${PRODN(d)}</td><td class="n">${d.producto==='vivo'?num(d.envases):''}</td><td class="n">${d.producto!=='vivo'&&d.producto!=='huevo'?num(d.envases):''}</td><td class="n">${d.producto==='huevo'?num(d.envases)+(hjCfg()?' jab':' hv')+(d.nHuevos?`<div class="pes-mini">${d.nHuevos} huevos</div>`:''):d.aves||''}</td><td class="n">${KG(d.bruto)}${(d.pesadas||[]).length>1?`<div class="pes-mini">${d.pesadas.map(p=>KG(p.bruto)).join(' · ')}</div>`:''}</td><td class="n">${num(d.tara)?KG(d.tara):''}</td><td class="n">${num(d.dev)?KG(d.dev):''}</td><td class="n">${KG(d.neto)}</td><td class="n">${num(d.precio).toFixed(2)}</td><td class="n">${S$(d.importe)}</td>${del?`<td style="white-space:nowrap">${SES&&SES.solo==='pesaje'&&d.fecha!==today()?'':`<button class="sm ghost" data-ejab="${d.id}">Editar</button> <button class="dan sm" data-del="despachos:${d.id}">Anular</button>`}</td>`:''}</tr>`).join('')
+   rows.map(d=>`<tr${d.producto==='pavo'?' class="pv"':''}><td class="mono">${fdate(d.fecha)} ${d.hora||''}</td><td>${esc(S.clientes[d.clienteId]?.nombre||'(cliente eliminado)')}${ej(d)}</td><td>${PRODN(d)}</td><td class="n">${d.producto==='vivo'?num(d.envases):''}</td><td class="n">${d.producto!=='vivo'&&d.producto!=='huevo'&&d.producto!=='pavo'?num(d.envases):''}</td><td class="n">${d.producto==='huevo'?num(d.envases)+(hjCfg()?' jab':' hv')+(d.nHuevos?`<div class="pes-mini">${d.nHuevos} huevos</div>`:''):d.aves||''}</td><td class="n">${KG(d.bruto)}${(d.pesadas||[]).length>1?`<div class="pes-mini">${d.pesadas.map(p=>KG(p.bruto)).join(' · ')}</div>`:''}</td><td class="n">${num(d.tara)?KG(d.tara):''}</td><td class="n">${num(d.dev)?KG(d.dev):''}</td><td class="n">${KG(d.neto)}</td><td class="n">${num(d.precio).toFixed(2)}</td><td class="n">${S$(d.importe)}</td>${del?`<td style="white-space:nowrap">${SES&&SES.solo==='pesaje'&&d.fecha!==today()?'':`<button class="sm ghost" data-ejab="${d.id}">Editar</button> <button class="dan sm" data-del="despachos:${d.id}">Anular</button>`}</td>`:''}</tr>`).join('')
   }</tbody><tfoot><tr><td colspan="3">Total</td><td class="n">${rows.filter(d=>d.producto==='vivo').reduce((a,d)=>a+num(d.envases),0)}</td><td class="n">${rows.filter(d=>d.producto!=='vivo'&&d.producto!=='huevo').reduce((a,d)=>a+num(d.envases),0)}</td><td class="n">${rows.reduce((a,d)=>a+num(d.aves),0)||''}</td><td class="n">${KG(rows.reduce((a,d)=>a+num(d.bruto),0))}</td><td class="n">${KG(rows.reduce((a,d)=>a+num(d.tara),0))}</td><td class="n">${KG(rows.reduce((a,d)=>a+num(d.dev),0))}</td><td class="n">${KG(rows.reduce((a,d)=>a+num(d.neto),0))}</td><td></td><td class="n">${S$(rows.reduce((a,d)=>a+num(d.importe),0))}</td>${del?'<td></td>':''}</tr></tfoot></table></div>`;
 }
 
@@ -1616,7 +1643,7 @@ V.pesaje={
     `<div class="grid g-pesaje">
       <div class="stack">
         <div class="panel">
-          <div class="prod-pick pes-pick" id="p-prod" style="grid-template-columns:repeat(${prodsNeg().length},minmax(0,1fr));--np:${prodsNeg().length}">${prodsNeg().map(k=>`<button data-p="${k}" type="button"><span>${PROD[k].toUpperCase()}</span><small>${k==='huevo'?(hjCfg()?'n° de jabas y peso neto':'n° de huevos y peso neto'):k==='gallina'&&S.config.gallinaSimple?'n° de gallinas, merma y peso':'se pesa en '+ENV[k]+'s'}</small></button>`).join('')}</div>
+          <div class="prod-pick pes-pick" id="p-prod" style="grid-template-columns:repeat(${prodsNeg().length},minmax(0,1fr));--np:${prodsNeg().length}">${prodsNeg().map(k=>`<button data-p="${k}" type="button"><span>${PROD[k].toUpperCase()}</span><small>${k==='huevo'?(hjCfg()?'n° de jabas y peso neto':'n° de huevos y peso neto'):k==='pavo'?'peso neto y precio':k==='gallina'&&S.config.gallinaSimple?'n° de gallinas, merma y peso':'se pesa en '+ENV[k]+'s'}</small></button>`).join('')}</div>
           <div class="f" id="p-subw" style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)" hidden>Tipo de beneficiado<div class="seg" id="p-sub"><button data-s="limpio" type="button">Limpio</button><button data-s="merma" type="button">Beneficiado + merma</button></div><div id="p-fmw" hidden style="display:flex;flex-direction:column;gap:5px">Merma por pollo<div class="seg" id="p-fm"></div></div></div>
           <div class="f" id="p-hvw" style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)" hidden>Tipo de huevo<div class="seg full" id="p-hv"><button data-h="rosado" type="button">Rosado</button><button data-h="pardo" type="button">Pardo</button></div></div>
           <div class="row">
@@ -1633,8 +1660,8 @@ V.pesaje={
           <div id="p-cliinfo"></div>
         </div>
         <div class="panel">
-          <div class="panel-h"><h2>Pesadas</h2><span class="hint">Enter en el peso bruto agrega otra pesada</span><span class="hint" id="p-envhint" hidden>Tara calculada con el total de jabas que escribiste. Borra ese campo para volver a sumar las pesadas.</span></div>
-          <div class="tbl-wrap"><table class="pes"><thead><tr><th class="idx">#</th><th class="n">N° <span id="p-envcol">jabas</span></th><th class="n" id="p-avescol">Pollos</th><th class="n" id="p-brutocol">Peso bruto kg</th><th class="n" id="p-taracol">Tara kg</th><th class="n" id="p-netocol">Neto kg</th><th></th></tr></thead><tbody id="p-rows"></tbody></table></div>
+          <div class="panel-h"><h2>Pesadas</h2><span class="hint">Enter en el peso ${pavoOn()?'':'bruto '}agrega otra pesada</span><span class="hint" id="p-envhint" hidden>Tara calculada con el total de jabas que escribiste. Borra ese campo para volver a sumar las pesadas.</span></div>
+          <div class="tbl-wrap"><table class="pes"><thead><tr><th class="idx">#</th><th class="n" id="p-encol">N° <span id="p-envcol">jabas</span></th><th class="n" id="p-avescol">Pollos</th><th class="n" id="p-brutocol">Peso bruto kg</th><th class="n" id="p-taracol">Tara kg</th><th class="n" id="p-netocol">Neto kg</th><th></th></tr></thead><tbody id="p-rows"></tbody></table></div>
           <div class="row"><button id="p-add" type="button">+ Agregar pesada</button><label class="f" id="p-envtotw" style="flex:0 1 150px"><span>Total de <span id="p-envtot-n">jabas</span></span><input class="num" id="p-envtot" inputmode="numeric" placeholder="0"></label><label class="f" id="p-devw" style="flex:0 1 150px">Devolución (kg)<input class="num" id="p-dev" inputmode="decimal" placeholder="0.00"></label><label class="f" style="flex:3 1 200px">Nota (opcional)<input id="p-nota" placeholder="Placa, chofer, observación"></label></div>
         </div>
       </div>
@@ -1647,7 +1674,7 @@ V.pesaje={
     $('#p-hoyf',el).onclick=e=>{const b=e.target.closest('[data-hf]');if(!b)return;hoyFiltro=b.dataset.hf;$$('#p-hoyf button',el).forEach(x=>x.classList.toggle('on',x===b));V.pesaje.refresh(el)};
     const cli=$('#p-cli',el); makeCombo(cli);
     cli.onchange=()=>{draft.cliente=cli.value;draft.precioManual=false;const t=S.clientes[cli.value]?.tipo;
-      if(t&&t!==draft.producto&&!S.config.clientesTodos&&prodsNeg().includes(t)){draft.producto=t;draft.tara='';syncProd();renderRows()}setPrecio();calc()};
+      if(t&&t!==draft.producto&&draft.producto!=='pavo'&&!S.config.clientesTodos&&prodsNeg().includes(t)){draft.producto=t;draft.tara='';syncProd();renderRows()}setPrecio();calc()};
     $('#p-fecha',el).value=draft.fecha; $('#p-fecha',el).onchange=e=>{draft.fecha=e.target.value||today();if(!draft.precioManual)setPrecio();calc();};
     $('#p-mg',el).oninput=e=>{draft.mg=e.target.value;calc()};
     $('#p-hv',el).onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;draft.subH=b.dataset.h;syncProd();if(hvP()){draft.precioManual=false;setPrecio()}calc()};
@@ -1655,7 +1682,7 @@ V.pesaje={
     $('#p-sub',el).onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;draft.sub=b.dataset.s;syncProd();calc();
       if(S.config.subBenef!==draft.sub){S.config={...S.config,subBenef:draft.sub};try{if(db)db.collection(NP('ajustes')).doc('general').set({...S.config})}catch(_){}}};
     $('#p-prod',el).onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;draft.producto=b.dataset.p;draft.tara='';draft.precioManual=false;
-      const cc=S.clientes[draft.cliente];if(cc&&cc.tipo&&cc.tipo!==draft.producto&&!S.config.clientesTodos)draft.cliente='';syncProd();V.pesaje.refresh(el);renderRows();calc()};
+      const cc=S.clientes[draft.cliente];if(cc&&cc.tipo&&cc.tipo!==draft.producto&&draft.producto!=='pavo'&&!S.config.clientesTodos)draft.cliente='';syncProd();V.pesaje.refresh(el);renderRows();calc()};
     if(S.config.taraAlPesar)$('#p-tara',el).onfocus=e=>{const x=e.target;setTimeout(()=>x.select(),0)};
     $('#p-tara',el).oninput=e=>{draft.tara=e.target.value;calc()};
     $('#p-precio',el).oninput=e=>{if(!precioLibre()){setPrecio();return}draft.precio=e.target.value;draft.precioManual=true;calc()};
@@ -1678,7 +1705,7 @@ V.pesaje={
   },
   refresh(el){
     $('#p-newcli',el).hidden=!(S.config.clientesTodos||(S.config.altaPesaje&&SES&&SES.solo==='pesaje'));
-    clienteOpts($('#p-cli',el),{tipo:draft.producto,blank:S.config.clientesTodos?'Selecciona un cliente':'Selecciona un cliente de '+PRODC[draft.producto].toLowerCase()}); if(draft.cliente&&S.clientes[draft.cliente])$('#p-cli',el).value=draft.cliente;
+    clienteOpts($('#p-cli',el),{tipo:draft.producto,blank:S.config.clientesTodos||esPV()?'Selecciona un cliente':'Selecciona un cliente de '+PRODC[draft.producto].toLowerCase()}); if(draft.cliente&&S.clientes[draft.cliente])$('#p-cli',el).value=draft.cliente;
     if($('#p-cli',el).value!==draft.cliente){draft.cliente=$('#p-cli',el).value}
     if(!draft.precioManual)setPrecio();
     if(document.activeElement!==$('#p-tara',el))$('#p-tara',el).value=draft.tara!==''?draft.tara:taraDef();
@@ -1688,21 +1715,22 @@ V.pesaje={
   }
 };
 /* S.config.gallinaSimple: gallina = n° de gallinas + merma por gallina (manual) + peso bruto; neto = bruto + merma × gallinas */
+const esPV=()=>draft.producto==='pavo';
 const esGS=()=>draft.producto==='gallina'&&!!S.config.gallinaSimple;
 const mgFija=()=>{const v=S.config.mermaGallina;return v===undefined||v===null||v===''?null:num(v)};
 /* S.config.taraAlPesar: casilla Tara por bandeja al pesar y columna de tara también en el celular */
 const taraOculta=()=>!S.config.taraAlPesar&&!!(S.config.pesajeTaraEditable||S.config.ocultarTaraPesaje);
-const taraDef=()=>draft.producto==='huevo'||esGS()?0:draft.producto==='vivo'?num(S.config.taraJaba):num(S.config.taraBandeja);
+const taraDef=()=>draft.producto==='huevo'||esPV()||esGS()?0:draft.producto==='vivo'?num(S.config.taraJaba):num(S.config.taraBandeja);
 /* opciones de merma por pollo (S.config.factoresMerma, p. ej. [0.2,0.35]); si no hay, se usa factorMerma */
 const factoresMerma=()=>Array.isArray(S.config.factoresMerma)?S.config.factoresMerma.map(num).filter(x=>x>0):[];
 const fmPesaje=()=>{const op=factoresMerma();if(!op.length)return num(S.config.factorMerma??0.2);if(!op.includes(num(draft.fm)))draft.fm=op.includes(num(S.config.factorMerma))?num(S.config.factorMerma):op[0];return num(draft.fm)};
-function syncProd(){if(!prodsNeg().includes(draft.producto))draft.producto=prodsNeg()[0];const hv=draft.producto==='huevo',gs=esGS(),sn=hv||gs;const ac=$('#p-avescol');if(ac){ac.hidden=!hsOn()&&(draft.producto==='vivo'||sn||!!S.config.pesajeSinAves);ac.textContent=hsOn()?'N° huevos':'Pollos'}
-  $('table.pes')?.classList.toggle('con-tara',!!S.config.taraAlPesar&&!sn);
-  [['#p-taraw',sn||taraOculta()],['#p-taracol',sn],['#p-netocol',sn],['#p-envtotw',sn],['#p-devw',sn],['#p-mgw',!gs]].forEach(([q,h])=>{const x=$(q);if(x)x.hidden=!!h});{const m=$('#p-mg');if(m){const f=mgFija();m.readOnly=f!==null;if(f!==null){draft.mg=String(f);m.value=f.toFixed(2)}}}
+function syncProd(){if(!prodsNeg().includes(draft.producto))draft.producto=prodsNeg()[0];const hv=draft.producto==='huevo',gs=esGS(),pv=esPV(),sn=hv||gs||pv;const ac=$('#p-avescol');if(ac){ac.hidden=!hsOn()&&(draft.producto==='vivo'||sn||!!S.config.pesajeSinAves);ac.textContent=hsOn()?'N° huevos':'Pollos'}
+  $('table.pes')?.classList.toggle('sin-env',pv);$('table.pes')?.classList.toggle('con-tara',!!S.config.taraAlPesar&&!sn);
+  [['#p-taraw',sn||taraOculta()],['#p-taracol',sn],['#p-netocol',sn],['#p-envtotw',sn],['#p-devw',sn],['#p-mgw',!gs],['#p-encol',pv]].forEach(([q,h])=>{const x=$(q);if(x)x.hidden=!!h});{const m=$('#p-mg');if(m){const f=mgFija();m.readOnly=f!==null;if(f!==null){draft.mg=String(f);m.value=f.toFixed(2)}}}
   if($('#p-brutocol')){$('#p-brutocol').closest('table').classList.toggle('sin-nh',hv&&hjOn()&&sinNH())}
-  if($('#p-brutocol'))$('#p-brutocol').textContent=hv?'Peso neto kg':'Peso bruto kg';
+  if($('#p-brutocol'))$('#p-brutocol').textContent=hv||pv?'Peso neto kg':'Peso bruto kg';
   if(!draft.subH)draft.subH='rosado';{const w=$('#p-hvw');if(w){w.hidden=!hv;$$('#p-hv button').forEach(b=>b.classList.toggle('on',b.dataset.h===draft.subH))}}if(sn){draft.dev='';draft.envManual=false;draft.envTotal='';if($('#p-dev'))$('#p-dev').value=''}if(gs&&$('#p-mg')&&document.activeElement!==$('#p-mg'))$('#p-mg').value=draft.mg||'';$$('#p-prod button').forEach(b=>b.classList.toggle('on',b.dataset.p===draft.producto));
-  const cl=$('#p-clilbl'); if(cl)cl.textContent=S.config.clientesTodos?'Cliente':'Cliente de '+PROD[draft.producto].toLowerCase();
+  const cl=$('#p-clilbl'); if(cl)cl.textContent=S.config.clientesTodos||pv?'Cliente':'Cliente de '+PROD[draft.producto].toLowerCase();
   if(!draft.sub)draft.sub=S.config.subBenef==='merma'?'merma':'limpio'; const sw=$('#p-subw'); if(sw){sw.hidden=draft.producto!=='beneficiado'||!!S.config.nombreBenef||!!S.config.soloLimpio;if(S.config.soloLimpio&&draft.producto==='beneficiado')draft.sub='limpio';$$('#p-sub button').forEach(b=>b.classList.toggle('on',b.dataset.s===draft.sub));
     const op=factoresMerma(),fw=$('#p-fmw');$('#p-sub').classList.toggle('full',!!op.length);$('#p-fm').classList.toggle('full',!!op.length);if(fw){fw.hidden=sw.hidden||draft.sub!=='merma'||!op.length;if(op.length){const f=fmPesaje();$('#p-fm').innerHTML=op.map(x=>`<button type="button" data-fm="${x}" class="${x===f?'on':''}">${x.toFixed(2)} × pollo</button>`).join('')}}}
   $('#p-envname').textContent=ENV[draft.producto];$('#p-envcol').textContent=hjOn()?'jabas':esGS()?'gallinas':ENV[draft.producto]+'s';$('#p-envtot-n').textContent=ENV[draft.producto]+'s';$('#p-tara').value=draft.tara!==''?draft.tara:taraDef()}
@@ -1718,19 +1746,21 @@ function setPrecio(){const inp=$('#p-precio');if(!inp)return;inp.readOnly=!preci
 const hjOn=()=>draft.producto==='huevo'&&hjCfg();
 const hsOn=()=>hjOn()&&!!S.config.stockHuevo&&!sinNH();
 function renderRows(){const tb=$('#p-rows');if(!tb)return;if(hjOn())draft.filas.forEach(f=>{if(f.env===''||f.env==null)f.env=String(num(S.config.huevoJabas))});
+  const pvR_=(f,i)=>`<tr><td class="idx">${i+1}</td><td><input class="num" inputmode="decimal" data-i="${i}" data-k="bruto" id="r${i}bruto" value="${esc(f.bruto)}" placeholder="0.00" aria-label="Peso neto pesada ${i+1}"></td><td><button class="dan sm" data-rm="${i}" aria-label="Quitar pesada ${i+1}">✕</button></td></tr>`;
+  if(esPV()){tb.innerHTML=draft.filas.map(pvR_).join('');return}
   tb.innerHTML=draft.filas.map((f,i)=>`<tr><td class="idx">${i+1}</td><td><input class="num" inputmode="${hjOn()?'decimal':'numeric'}" data-i="${i}" data-k="env" id="r${i}env" value="${esc(f.env)}" placeholder="0" aria-label="${hjOn()?'Número de jabas':draft.producto==='huevo'?'Número de huevos':esGS()?'Número de gallinas':'Cantidad de envases'} pesada ${i+1}"></td>${!hsOn()&&(draft.producto==='vivo'||draft.producto==='huevo'||esGS()||S.config.pesajeSinAves)?'':`<td><input class="num" inputmode="numeric" data-i="${i}" data-k="aves" id="r${i}aves" value="${esc(f.aves)}" placeholder="${hsOn()?'opcional':'0'}" aria-label="${hsOn()?'Número de huevos (opcional)':'Pollos'} pesada ${i+1}"></td>`}<td><input class="num" inputmode="decimal" data-i="${i}" data-k="bruto" id="r${i}bruto" value="${esc(f.bruto)}" placeholder="0.00" aria-label="${draft.producto==='huevo'?'Peso neto':'Peso bruto'} pesada ${i+1}"></td>${draft.producto==='huevo'||esGS()?'':S.config.pesajeTaraEditable?`<td><input class="num" inputmode="decimal" data-i="${i}" data-k="tara" id="r${i}tara" value="${esc(f.tara??'')}" aria-label="Tara pesada ${i+1}" style="max-width:110px"></td>`:`<td class="n" data-tara="${i}"></td>`}${draft.producto==='huevo'||esGS()?'':`<td class="n" data-neto="${i}"></td>`}<td><button class="dan sm" data-rm="${i}" aria-label="Quitar pesada ${i+1}">✕</button></td></tr>`).join('')}
-function focusRow(i){const e=$('#r'+i+'env');if(e){e.focus();e.select()}}
+function focusRow(i){const e=$('#r'+i+(esPV()?'bruto':'env'));if(e){e.focus();e.select()}}
 function totales(){
-  const tara=draft.tara!==''?num(draft.tara):taraDef(); let env=0,aves=0,bruto=0,t=0,neto=0;
-  draft.filas.forEach((f,i)=>{const e=num(f.env),b=num(f.bruto),man=S.config.pesajeTaraEditable&&f.tara!=null&&String(f.tara).trim()!=='',tt=man?r2(num(f.tara)):r2(e*tara),n=r2(b-tt);
+  const tara=draft.tara!==''&&!esPV()?num(draft.tara):taraDef(); let env=0,aves=0,bruto=0,t=0,neto=0;
+  draft.filas.forEach((f,i)=>{const e=esPV()?0:num(f.env),b=num(f.bruto),man=S.config.pesajeTaraEditable&&!esPV()&&f.tara!=null&&String(f.tara).trim()!=='',tt=man?r2(num(f.tara)):r2(e*tara),n=r2(b-tt);
     if(S.config.pesajeTaraEditable){const ti=document.getElementById('r'+i+'tara');if(ti)ti.placeholder=KG(r2(e*tara))}env+=hjOn()&&!b?0:e;aves+=num(f.aves);bruto+=b;t+=tt;if(b>0)neto+=n;
     const tc=document.querySelector(`[data-tara="${i}"]`),nc=document.querySelector(`[data-neto="${i}"]`);if(tc){tc.textContent=b?KG(tt):'';nc.textContent=b?KG(n):'';nc.className='n'+(b&&n<=0?' debe':'')}});
   if(draft.envManual){env=num(draft.envTotal);t=r2(env*tara);neto=r2(bruto-t);
     draft.filas.forEach((f,i)=>{const tc=document.querySelector(`[data-tara="${i}"]`),nc=document.querySelector(`[data-neto="${i}"]`);if(tc){tc.textContent='';nc.textContent=''}})}
   const et=$('#p-envtot'); if(et&&document.activeElement!==et&&!draft.envManual)et.value=env||'';
   const nt=$('#p-envhint'); if(nt)nt.hidden=!draft.envManual;
-  const gs=esGS(); if(draft.producto==='vivo'||draft.producto==='huevo'||S.config.pesajeSinAves)aves=0; if(gs)aves=env;
-  const dev=draft.producto==='huevo'||gs?0:r2(num(draft.dev)); neto=r2(neto-dev);
+  const gs=esGS(); if(draft.producto==='vivo'||draft.producto==='huevo'||esPV()||S.config.pesajeSinAves)aves=0; if(gs)aves=env;
+  const dev=draft.producto==='huevo'||gs||esPV()?0:r2(num(draft.dev)); neto=r2(neto-dev);
   /* beneficiado + merma: se suma (n° de pollos × factor) al neto */
   const esMerma=draft.producto==='beneficiado'&&draft.sub==='merma', fm=fmPesaje();
   const mg=gs?(mgFija()!==null?mgFija():num(draft.mg)):0; const merma=esMerma?r2(aves*fm):gs?r2(aves*mg):0; neto=r2(neto+merma);
@@ -1738,25 +1768,25 @@ function totales(){
   const precio=num(draft.precio); return {nh,tara,env,aves,bruto:r2(bruto),taraT:r2(t),dev,esMerma,fm,gs,mg,merma,neto,precio,importe:r2(neto*precio)};
 }
 function calc(){const el=$('#p-read');if(!el)return;const T=totales();const c=S.clientes[draft.cliente];
-  const saldo=c?saldoCliente(c.id):0; const nuevo=r2(saldo+T.importe); const lim=c?num(c.limite):0;
+  const LC=linP(draft.producto),saldo=c?saldoCliente(c.id,LC):0; const nuevo=r2(saldo+T.importe); const lim=c?num(c.limite):0, deT=lim>0?r2((LC?saldoCliente(c.id):saldo)+T.importe):0;
   el.innerHTML=`<div><div class="lbl">Peso neto</div><div class="big">${KG(T.neto)} <span style="font-size:18px">kg</span></div></div>
    <div><div class="lbl">Importe</div><div class="big" style="font-size:32px">${S$(T.importe)}</div></div><hr>
-   ${draft.producto==='huevo'?`<div class="line"><span>${hjOn()?'Jabas · huevo '+(draft.subH==='pardo'?'pardo':'rosado'):'Huevos '+(draft.subH==='pardo'?'pardos':'rosados')}</span><span>${T.env||'—'}</span></div>${T.nh?`<div class="line"><span>N° de huevos</span><span>${T.nh.toLocaleString('en-US')}</span></div>`:''}`:T.gs?`<div class="line"><span>Gallinas</span><span>${T.aves||'—'}</span></div><div class="line"><span>Bruto</span><span>${KG(T.bruto)} kg</span></div>${T.merma?`<div class="line"><span>Merma (${T.aves} gallinas × ${KG(T.mg)})</span><span>+ ${KG(T.merma)} kg</span></div>`:''}`:`<div class="line"><span>Bruto</span><span>${KG(T.bruto)} kg</span></div>
+   ${esPV()?'':draft.producto==='huevo'?`<div class="line"><span>${hjOn()?'Jabas · huevo '+(draft.subH==='pardo'?'pardo':'rosado'):'Huevos '+(draft.subH==='pardo'?'pardos':'rosados')}</span><span>${T.env||'—'}</span></div>${T.nh?`<div class="line"><span>N° de huevos</span><span>${T.nh.toLocaleString('en-US')}</span></div>`:''}`:T.gs?`<div class="line"><span>Gallinas</span><span>${T.aves||'—'}</span></div><div class="line"><span>Bruto</span><span>${KG(T.bruto)} kg</span></div>${T.merma?`<div class="line"><span>Merma (${T.aves} gallinas × ${KG(T.mg)})</span><span>+ ${KG(T.merma)} kg</span></div>`:''}`:`<div class="line"><span>Bruto</span><span>${KG(T.bruto)} kg</span></div>
    <div class="line"><span>${S.config.pesajeTaraEditable?'Tara':`Tara (${T.env} × ${KG(T.tara)})`}</span><span>− ${KG(T.taraT)} kg</span></div>
    <div class="line"><span>Devolución</span><span>− ${KG(T.dev)} kg</span></div>`}
    ${T.esMerma?`<div class="line"><span>Merma (${T.aves} pollos × ${T.fm.toFixed(2)})</span><span>+ ${KG(T.merma)} kg</span></div>`:''}
-   ${draft.producto==='vivo'||draft.producto==='huevo'||T.gs||S.config.pesajeSinAves?'':`<div class="line"><span>Pollos</span><span>${T.aves||'—'}${T.aves?` · prom. ${KG(T.neto/T.aves)} kg`:''}</span></div>`}
+   ${draft.producto==='vivo'||draft.producto==='huevo'||esPV()||T.gs||S.config.pesajeSinAves?'':`<div class="line"><span>Pollos</span><span>${T.aves||'—'}${T.aves?` · prom. ${KG(T.neto/T.aves)} kg`:''}</span></div>`}
    <div class="line"><span>Precio</span><span>${S$(T.precio)} /kg</span></div><hr>
-   <div class="line"><span>Saldo anterior</span><span>${c?S$(saldo):'—'}</span></div>
-   <div class="line" style="font-weight:600"><span>Nuevo saldo</span><span>${c?S$(nuevo):'—'}</span></div>`;
-  const info=$('#p-cliinfo'); if(info){info.innerHTML=c&&lim>0&&nuevo>lim?`<div class="warnbox">Este despacho deja a ${esc(c.nombre)} con ${S$(nuevo)}, por encima de su límite de crédito de ${S$(lim)}.</div>`:''}
+   <div class="line"><span>Saldo anterior${LC?' de '+LC:''}</span><span>${c?S$(saldo):'—'}</span></div>
+   <div class="line" style="font-weight:600"><span>Nuevo saldo${LC?' de '+LC:''}</span><span>${c?S$(nuevo):'—'}</span></div>`;
+  const info=$('#p-cliinfo'); if(info){info.innerHTML=c&&lim>0&&deT>lim?`<div class="warnbox">Este despacho deja a ${esc(c.nombre)} con ${S$(deT)}, por encima de su límite de crédito de ${S$(lim)}.</div>`:''}
 }
 /* alta rápida de cliente desde Pesaje (negocios con S.config.clientesTodos): solo el nombre */
 function nuevoClienteRapido(){
   const root=$('#modal-root');
   root.innerHTML=`<div class="modal-bg"><form class="modal" id="nc-f" role="dialog" aria-modal="true" autocomplete="off" style="max-width:420px"><h2>Nuevo cliente</h2>
     <label class="f">Nombre del cliente<input id="nc-n" required maxlength="80" autocapitalize="characters" placeholder="Ej. JUAN PEREZ"></label>
-    <p class="hint" style="margin:0">${S.config.clientesTodos?'Podrá comprar cualquier producto.':'Queda como cliente de '+PROD[draft.producto].toLowerCase()+'.'}</p>
+    <p class="hint" style="margin:0">${S.config.clientesTodos?'Podrá comprar cualquier producto.':pavoOn()?'Podrá comprar pollo y pavo.':'Queda como cliente de '+PROD[draft.producto].toLowerCase()+'.'}</p>
     <div class="act"><button type="button" id="nc-no">Cancelar</button><button class="pri" type="submit">Guardar cliente</button></div></form></div>`;
   const inp=$('#nc-n');inp.focus();
   $('#nc-no').onclick=()=>root.innerHTML='';
@@ -1765,7 +1795,7 @@ function nuevoClienteRapido(){
     const ya=list('clientes').find(c=>sinAcento(String(c.nombre||'')).toUpperCase()===sinAcento(nombre).toUpperCase());
     let id=ya&&ya.id;
     if(!ya){id=uid();const btn=e.target.querySelector('.pri');btn.disabled=true;
-      const ok=await put('clientes',id,{nombre,telefono:'',direccion:'',limite:0,saldoInicial:0,fechaSaldo:today(),notas:'',tipo:S.config.clientesTodos?'':draft.producto,creado:today(),altaRapida:true,dif_vivo:0,dif_beneficiado:0});
+      const ok=await put('clientes',id,{nombre,telefono:'',direccion:'',limite:0,saldoInicial:0,fechaSaldo:today(),notas:'',tipo:S.config.clientesTodos?'':esPV()?prodsNeg()[0]:draft.producto,creado:today(),altaRapida:true,dif_vivo:0,dif_beneficiado:0});
       btn.disabled=false;if(!ok)return}
     root.innerHTML='';draft.cliente=id;draft.precioManual=false;
     const v=$('#view');if(route==='pesaje'&&v)V.pesaje.refresh(v);
@@ -1777,13 +1807,13 @@ async function guardarDespacho(){
   if(!precioLibre()){draft.precioManual=false;setPrecio()}
   const T=totales(); const c=S.clientes[draft.cliente];
   if(!c){toast('Elige el cliente del despacho');$('#p-cli').focus();return}
-  if(T.neto<=0){toast('Anota al menos una pesada con peso bruto');return}
+  if(T.neto<=0){toast(esPV()?'Anota el peso neto':'Anota al menos una pesada con peso bruto');return}
   if(T.esMerma&&!T.aves){toast('Para beneficiado + merma anota la cantidad de pollos en la columna Aves');return}
   if(draft.producto==='huevo'&&!T.env){toast(hjOn()?'Anota el número de jabas':'Anota el número de huevos');return}
   if(T.gs&&!T.aves){toast('Anota el número de gallinas');return}
   if(T.precio<=0){toast('Escribe el precio por kg');$('#p-precio').focus();return}
-  const pes=draft.filas.filter(f=>num(f.bruto)>0).map(f=>({envases:T.gs?0:num(f.env),aves:draft.producto==='vivo'||draft.producto==='huevo'?0:T.gs?num(f.env):num(f.aves),bruto:num(f.bruto),...(hsOn()&&num(f.aves)?{nHuevos:num(f.aves)}:{}),...(S.config.pesajeTaraEditable?{tara:r2(f.tara!=null&&String(f.tara).trim()!==''?num(f.tara):num(f.env)*T.tara)}:{})}));
-  const saldoAnt=saldoCliente(c.id);
+  const pes=draft.filas.filter(f=>num(f.bruto)>0).map(f=>({envases:T.gs||esPV()?0:num(f.env),aves:draft.producto==='vivo'||draft.producto==='huevo'||esPV()?0:T.gs?num(f.env):num(f.aves),bruto:num(f.bruto),...(hsOn()&&num(f.aves)?{nHuevos:num(f.aves)}:{}),...(S.config.pesajeTaraEditable&&!esPV()?{tara:r2(f.tara!=null&&String(f.tara).trim()!==''?num(f.tara):num(f.env)*T.tara)}:{})}));
+  const saldoAnt=saldoCliente(c.id,linP(draft.producto));
   const d={fecha:draft.fecha,hora:hora(),ts:Date.now(),clienteId:c.id,producto:draft.producto,...(draft.producto==='beneficiado'?{sub:draft.sub||'limpio'}:{}),taraUnit:S.config.pesajeTaraEditable&&T.env?r2(T.taraT/T.env):T.tara,pesadas:pes,envases:T.gs?0:T.env,aves:T.aves,bruto:T.bruto,tara:T.taraT,dev:T.dev,...(T.esMerma?{merma:T.merma,factorMerma:T.fm}:{}),...(T.gs&&T.merma?{merma:T.merma,factorMerma:T.mg}:{}),...(draft.producto==='huevo'?{huevos:T.env,sub:draft.subH||'rosado',...(T.nh?{nHuevos:T.nh}:{})}:{}),neto:T.neto,precio:T.precio,importe:T.importe,nota:draft.nota||''};
   const btn=$('#p-save');btn.disabled=true;
   const idD=uid(),ok=await put('despachos',idD,d); btn.disabled=false; if(!ok)return;
@@ -1808,14 +1838,14 @@ function provSaldoTxt(p){const s=saldoProv(p.id);return s<-0.004?`Saldo a tu fav
 function editarProv(pid){
   const p=S.proveedores[pid]; if(!p)return; const root=$('#modal-root');
   root.innerHTML=`<div class="modal-bg"><form class="modal" id="ep-f" role="dialog" aria-modal="true" autocomplete="off"><h2>Editar proveedor</h2>
-    <div class="row"><label class="f" style="flex:1 1 180px">Marca del pollo<input id="ep-m" value="${esc(p.marca||p.nombre)}" required></label><label class="f" style="flex:1 1 200px">Empresa proveedora<input id="ep-e" value="${esc(p.empresa||'')}"></label></div>
-    <div class="row"><label class="f">Teléfono<input id="ep-t" value="${esc(p.telefono||'')}"></label><label class="f">RUC<input id="ep-r" inputmode="numeric" value="${esc(p.ruc||'')}"></label><label class="f">Tara por jaba (kg)<input class="num" id="ep-ta" inputmode="decimal" value="${p.tara??''}" placeholder="${S.config.taraJaba}"></label></div>
+    <div class="row"><label class="f" style="flex:1 1 180px">Marca${linD(p)==='pavo'?'':' del pollo'}<input id="ep-m" value="${esc(p.marca||p.nombre)}" required></label><label class="f" style="flex:1 1 200px">Empresa proveedora<input id="ep-e" value="${esc(p.empresa||'')}"></label></div>
+    <div class="row"><label class="f">Teléfono<input id="ep-t" value="${esc(p.telefono||'')}"></label><label class="f">RUC<input id="ep-r" inputmode="numeric" value="${esc(p.ruc||'')}"></label><label class="f" ${linD(p)==='pavo'?'hidden':''}>Tara por jaba (kg)<input class="num" id="ep-ta" inputmode="decimal" value="${p.tara??''}" placeholder="${S.config.taraJaba}"></label></div>
     <p class="hint" style="margin:0">Las compras y pagos ya registrados se quedan con este proveedor; solo cambia el nombre que se muestra.</p>
     <div class="act"><button type="button" id="ep-no">Cancelar</button><button class="pri" type="submit">Guardar cambios</button></div></form></div>`;
   $('#ep-m').focus(); $('#ep-no').onclick=()=>root.innerHTML='';
   $('#ep-f').onsubmit=async e=>{e.preventDefault();const marca=$('#ep-m').value.trim().toUpperCase(),empresa=$('#ep-e').value.trim().toUpperCase();if(!marca)return;
     const n=empresa?`${marca} (${empresa})`:marca;
-    if(list('proveedores').some(x=>x.id!==pid&&x.nombre===n)){toast(n+' ya está registrado');return}
+    if(list('proveedores').some(x=>x.id!==pid&&x.nombre===n&&(!pavoOn()||linD(x)===linD(p)))){toast(n+' ya está registrado');return}
     if(await put('proveedores',pid,{...strip(p),nombre:n,marca,empresa,telefono:$('#ep-t').value.trim(),ruc:$('#ep-r').value.trim(),tara:$('#ep-ta').value.trim()!==''?num($('#ep-ta').value):null})){root.innerHTML='';toast('Proveedor actualizado: '+n)}};
 }
 async function borrarProv(pid){
@@ -1842,14 +1872,14 @@ function editarCompra(id){
   const c=S.compras[id]; if(!c)return; const root=$('#modal-root'); const tieneP=!!(c.pesadas&&c.pesadas.length),eh=chCfg()&&c.producto==='huevo',conP=eh||tieneP;
   /* compra de huevo: si no tenía pesadas (o traía tara/merma), se muestra como una sola con su neto antes de la devolución */
   let pes=tieneP&&!(eh&&(num(c.tara)||num(c.merma)))?c.pesadas.map(p=>({env:String(num(p.envases)),hv:p.huevos?String(p.huevos):'',bruto:String(num(p.bruto))})):eh?[{env:String(num(c.jabas)||''),hv:c.huevos?String(c.huevos):'',bruto:String(r2(num(c.kg)+num(c.dev)))}]:[];
-  const provs=list('proveedores').sort(sortName).map(p=>`<option value="${p.id}" ${p.id===c.proveedorId?'selected':''}>${esc(p.nombre)}</option>`).join('');
+  const pvC=c.producto==='pavo',provs=list('proveedores').filter(p=>!pavoOn()||linD(p)===linD(c)).sort(sortName).map(p=>`<option value="${p.id}" ${p.id===c.proveedorId?'selected':''}>${esc(p.nombre)}</option>`).join('');
   root.innerHTML=`<div class="modal-bg"><form class="modal" id="ec-f" role="dialog" aria-modal="true" autocomplete="off" style="max-width:600px;max-height:92vh;overflow:auto"><h2>Editar compra</h2>
     <div class="row"><label class="f">Fecha de compra<input type="date" id="ec-fecha" value="${c.fecha}"></label><label class="f" style="flex:2 1 220px">Proveedor<select id="ec-prov">${provs}</select></label></div>
-    <div class="row"><label class="f" ${eh&&prodsNeg().length===1?'hidden':''}>Producto<select id="ec-prod"><option value="vivo" ${c.producto==='vivo'?'selected':''}>Pollo vivo</option><option value="beneficiado" ${c.producto==='beneficiado'?'selected':''}>Pollo beneficiado</option>${prodsNeg().includes('gallina')||c.producto==='gallina'?`<option value="gallina" ${c.producto==='gallina'?'selected':''}>Gallina</option>`:''}${prodsNeg().includes('huevo')||c.producto==='huevo'?`<option value="huevo" ${c.producto==='huevo'?'selected':''}>Huevo</option>`:''}</select></label><label class="f" ${eh?'hidden':''}>Aves<input class="num" id="ec-aves" inputmode="numeric" value="${c.aves||''}"></label><label class="f">Jabas<input class="num" id="ec-jabas" inputmode="numeric" value="${c.jabas||''}" ${conP?'readonly':''}></label>${eh&&!sinNH()?'<label class="f">N° de huevos<input class="num" id="ec-hv" readonly></label>':''}</div>
+    <div class="row" ${pvC?'hidden':''}><label class="f" ${eh&&prodsNeg().length===1?'hidden':''}>Producto<select id="ec-prod">${pvC?'<option value="pavo" selected>Pavo</option>':''}<option value="vivo" ${c.producto==='vivo'?'selected':''}>Pollo vivo</option><option value="beneficiado" ${c.producto==='beneficiado'?'selected':''}>Pollo beneficiado</option>${prodsNeg().includes('gallina')||c.producto==='gallina'?`<option value="gallina" ${c.producto==='gallina'?'selected':''}>Gallina</option>`:''}${prodsNeg().includes('huevo')||c.producto==='huevo'?`<option value="huevo" ${c.producto==='huevo'?'selected':''}>Huevo</option>`:''}</select></label><label class="f" ${eh?'hidden':''}>Aves<input class="num" id="ec-aves" inputmode="numeric" value="${c.aves||''}"></label><label class="f">Jabas<input class="num" id="ec-jabas" inputmode="numeric" value="${c.jabas||''}" ${conP?'readonly':''}></label>${eh&&!sinNH()?'<label class="f">N° de huevos<input class="num" id="ec-hv" readonly></label>':''}</div>
     ${S.config.huevoTipos&&c.producto==='huevo'?`<div class="f cp-hvw" >Tipo de huevo<div class="seg full" id="ec-hvt"><button type="button" data-ht="rosado" class="${c.sub==='rosado'?'on':''}">Rosado</button><button type="button" data-ht="pardo" class="${c.sub==='pardo'?'on':''}">Pardo</button></div></div>`:''}
     ${conP?`<div><h3 style="margin-bottom:6px">Pesadas (${eh?(sinNH()?'jabas · peso neto kg':'jabas · n° de huevos · peso neto kg'):'jabas · peso bruto kg'})</h3><div id="ec-pes" class="ec-pes" ${eh?'style="display:grid;grid-template-columns:1fr;gap:6px"':''}></div><button type="button" class="sm" id="ec-addp" style="margin-top:6px">+ Agregar pesada</button></div>
       <div class="row"><label class="f" ${eh?'hidden':''}><span>Tara por jaba (kg)</span><input class="num" id="ec-tu" inputmode="decimal" value="${eh?0:c.taraUnit??S.config.taraJaba}"></label><label class="f"><span>Devolución kg</span><input class="num" id="ec-dev" inputmode="decimal" value="${c.dev||''}"></label><label class="f" ${eh?'hidden':''}><span>Merma kg</span><input class="num" id="ec-merma" inputmode="decimal" value="${eh?'':c.merma||''}"></label></div>`
-    :`<div class="row"><label class="f">Peso bruto kg<input class="num" id="ec-bruto" inputmode="decimal" value="${c.bruto||''}"></label><label class="f">Tara kg<input class="num" id="ec-tara" inputmode="decimal" value="${c.tara||''}"></label><label class="f">Merma kg<input class="num" id="ec-merma" inputmode="decimal" value="${c.merma||''}"></label><label class="f">Devolución kg<input class="num" id="ec-dev" inputmode="decimal" value="${c.dev||''}"></label></div>`}
+    :`<div class="row" ${pvC?'hidden':''}><label class="f">Peso bruto kg<input class="num" id="ec-bruto" inputmode="decimal" value="${c.bruto||''}"></label><label class="f">Tara kg<input class="num" id="ec-tara" inputmode="decimal" value="${c.tara||''}"></label><label class="f">Merma kg<input class="num" id="ec-merma" inputmode="decimal" value="${c.merma||''}"></label><label class="f">Devolución kg<input class="num" id="ec-dev" inputmode="decimal" value="${c.dev||''}"></label></div>`}
     <div class="row"><label class="f">Kg neto<input class="num" id="ec-kg" inputmode="decimal" value="${c.kg}" ${conP?'readonly':''}></label><label class="f">Precio S/ por kg<input class="num" id="ec-precio" inputmode="decimal" value="${c.precio}"></label><label class="f">Importe<input class="num" id="ec-imp" readonly tabindex="-1"></label></div>
     <label class="f">Guía / nota<input id="ec-ref" value="${esc(c.ref||'')}"></label>
     <div class="act"><button type="button" id="ec-no">Cancelar</button><button class="pri" type="submit">Guardar cambios</button></div></form></div>`;
@@ -1888,7 +1918,7 @@ function editarPagoProv(id){
 }
 function editarJabas(id){
   const d=S.despachos[id]; if(!d)return; if(SES&&SES.solo==='pesaje'&&d.fecha!==today()){toast('Solo puedes corregir los despachos de hoy');return} const root=$('#modal-root'); const env=ENV[d.producto]; let esM=d.producto==='beneficiado'&&d.sub==='merma';
-  let fm=num(d.factorMerma||S.config.factorMerma||0.2); const hv=d.producto==='huevo', fop=factoresMerma(), gsE=d.producto==='gallina'&&!!S.config.gallinaSimple;
+  let fm=num(d.factorMerma||S.config.factorMerma||0.2); const hv=d.producto==='huevo',pvE=d.producto==='pavo', fop=factoresMerma(), gsE=d.producto==='gallina'&&!!S.config.gallinaSimple;
   let pes=(d.pesadas&&d.pesadas.length?d.pesadas:[{envases:d.envases,aves:d.aves,bruto:d.bruto}]).map(p=>({...p,bruto:String(num(p.bruto))}));
   /* huevo en jabas (S.config.huevoJabas): jabas y huevos se corrigen en cada pesada y el total se suma solo */
   const hjE=hv&&hjCfg(), hsE=hjE&&!!S.config.stockHuevo&&!sinNH();
@@ -1900,18 +1930,18 @@ function editarJabas(id){
     <div class="row"><label class="f" style="flex:0 1 190px">Fecha del despacho<input type="date" id="ej-fe" value="${d.fecha}" required></label></div>
     ${d.producto==='beneficiado'?`<div class="seg${fop.length?' full':''}" id="ej-sub"><button type="button" data-es="limpio" class="${esM?'':'on'}">Limpio</button><button type="button" data-es="merma" class="${esM?'on':''}">Beneficiado + merma</button></div>${fop.length?`<div class="seg full" id="ej-fm" ${esM?'':'hidden'}>${fop.map(x=>`<button type="button" data-fm="${x}" class="${x===fm?'on':''}">${x.toFixed(2)} × pollo</button>`).join('')}</div>`:''}`:''}
     ${hv?`<div class="seg full" id="ej-hv"><button type="button" data-eh="rosado" class="${d.sub!=='pardo'?'on':''}">Rosado</button><button type="button" data-eh="pardo" class="${d.sub==='pardo'?'on':''}">Pardo</button></div>`:''}
-    <div><h3 style="margin-bottom:6px">${hjE?'Pesadas':hv?'Peso neto (kg)':'Pesos brutos (kg)'}</h3>${hjE?`<div class="ej-p hj hj-t"><span></span><span>N° jabas</span>${hsE?'<span>N° huevos</span>':''}<span>Peso neto kg</span><span></span></div>`:''}<div id="ej-pes" class="ej-pes"></div><button type="button" class="sm" id="ej-addp" style="margin-top:6px">+ Agregar pesada</button></div>
-    <div class="row"><label class="f" ${gsE?'hidden':''}>${hjE?'Total de':'N° de'} ${env==='jaba'?'jabas':env==='huevo'?(hjCfg()?'jabas':'huevos'):'bandejas'}<input class="num" id="ej-n" inputmode="${hv&&hjCfg()?'decimal':'numeric'}" value="${d.envases}" ${hjE?'readonly tabindex="-1"':''}></label>${hsE?`<label class="f">Total de huevos<input class="num" id="ej-h" value="${d.nHuevos||''}" placeholder="—" readonly tabindex="-1"></label>`:''}<label class="f" ${hv||gsE?'hidden':''}>Tara por ${env} (kg)<input class="num" id="ej-t" inputmode="decimal" value="${d.taraUnit}"></label></div>
-    <div class="row"><label class="f" ${d.producto==='vivo'||hv?'hidden':''}>${gsE?'Gallinas':'Pollos'}<input class="num" id="ej-a" inputmode="numeric" value="${d.aves||''}" placeholder="0"></label>${gsE?`<label class="f">Merma por gallina (kg)<input class="num" id="ej-mg" inputmode="decimal" value="${d.merma?num(d.factorMerma):mgFija()!==null?mgFija():''}" placeholder="0.00" ${mgFija()!==null?'readonly':''}></label>`:''}<label class="f" ${hv||gsE?'hidden':''}>Devolución (kg)<input class="num" id="ej-d" inputmode="decimal" value="${d.dev||''}" placeholder="0.00"></label></div>
+    <div><h3 style="margin-bottom:6px">${hjE?'Pesadas':hv||pvE?'Peso neto (kg)':'Pesos brutos (kg)'}</h3>${hjE?`<div class="ej-p hj hj-t"><span></span><span>N° jabas</span>${hsE?'<span>N° huevos</span>':''}<span>Peso neto kg</span><span></span></div>`:''}<div id="ej-pes" class="ej-pes"></div><button type="button" class="sm" id="ej-addp" style="margin-top:6px">+ Agregar pesada</button></div>
+    <div class="row"><label class="f" ${gsE||pvE?'hidden':''}>${hjE?'Total de':'N° de'} ${env==='jaba'?'jabas':env==='huevo'?(hjCfg()?'jabas':'huevos'):'bandejas'}<input class="num" id="ej-n" inputmode="${hv&&hjCfg()?'decimal':'numeric'}" value="${d.envases}" ${hjE?'readonly tabindex="-1"':''}></label>${hsE?`<label class="f">Total de huevos<input class="num" id="ej-h" value="${d.nHuevos||''}" placeholder="—" readonly tabindex="-1"></label>`:''}<label class="f" ${hv||gsE||pvE?'hidden':''}>Tara por ${env} (kg)<input class="num" id="ej-t" inputmode="decimal" value="${d.taraUnit}"></label></div>
+    <div class="row"><label class="f" ${d.producto==='vivo'||hv||pvE?'hidden':''}>${gsE?'Gallinas':'Pollos'}<input class="num" id="ej-a" inputmode="numeric" value="${d.aves||''}" placeholder="0"></label>${gsE?`<label class="f">Merma por gallina (kg)<input class="num" id="ej-mg" inputmode="decimal" value="${d.merma?num(d.factorMerma):mgFija()!==null?mgFija():''}" placeholder="0.00" ${mgFija()!==null?'readonly':''}></label>`:''}<label class="f" ${hv||gsE||pvE?'hidden':''}>Devolución (kg)<input class="num" id="ej-d" inputmode="decimal" value="${d.dev||''}" placeholder="0.00"></label></div>
     <div class="readout" id="ej-r" style="font-size:14px"></div>
     <div class="act"><button type="button" id="ej-no">Cancelar</button><button class="pri" type="submit">Guardar cambios</button></div></form></div>`;
-  const drawP=()=>{$('#ej-pes').innerHTML=hjE?pes.map((p,i)=>`<div class="ej-p hj"><span class="mono muted">${i+1}</span><input class="num" data-pi="${i}" data-pk="envases" inputmode="decimal" value="${esc(p.envases??'')}" aria-label="Número de jabas pesada ${i+1}">${hsE?`<input class="num" data-pi="${i}" data-pk="nHuevos" inputmode="numeric" value="${esc(p.nHuevos||'')}" placeholder="opcional" aria-label="Número de huevos pesada ${i+1}">`:''}<input class="num" data-pi="${i}" id="ej-p${i}" inputmode="decimal" value="${esc(p.bruto)}" aria-label="Peso neto pesada ${i+1}"><button type="button" class="dan sm" data-pr="${i}" aria-label="Quitar pesada ${i+1}">✕</button></div>`).join(''):pes.map((p,i)=>`<div class="ej-p"><span class="mono muted">${i+1}</span><input class="num" data-pi="${i}" id="ej-p${i}" inputmode="decimal" value="${esc(p.bruto)}" aria-label="Peso bruto pesada ${i+1}"><button type="button" class="dan sm" data-pr="${i}" aria-label="Quitar pesada ${i+1}">✕</button></div>`).join('')};
+  const drawP=()=>{$('#ej-pes').innerHTML=hjE?pes.map((p,i)=>`<div class="ej-p hj"><span class="mono muted">${i+1}</span><input class="num" data-pi="${i}" data-pk="envases" inputmode="decimal" value="${esc(p.envases??'')}" aria-label="Número de jabas pesada ${i+1}">${hsE?`<input class="num" data-pi="${i}" data-pk="nHuevos" inputmode="numeric" value="${esc(p.nHuevos||'')}" placeholder="opcional" aria-label="Número de huevos pesada ${i+1}">`:''}<input class="num" data-pi="${i}" id="ej-p${i}" inputmode="decimal" value="${esc(p.bruto)}" aria-label="Peso neto pesada ${i+1}"><button type="button" class="dan sm" data-pr="${i}" aria-label="Quitar pesada ${i+1}">✕</button></div>`).join(''):pes.map((p,i)=>`<div class="ej-p"><span class="mono muted">${i+1}</span><input class="num" data-pi="${i}" id="ej-p${i}" inputmode="decimal" value="${esc(p.bruto)}" aria-label="Peso ${pvE?'neto':'bruto'} pesada ${i+1}"><button type="button" class="dan sm" data-pr="${i}" aria-label="Quitar pesada ${i+1}">✕</button></div>`).join('')};
   /* S.config.editarCliente: pasar el despacho a otro cliente; se usa el precio que le toca a ese cliente (si no tiene, queda el del despacho) */
   let cliE=d.clienteId,prE=num(d.precio),subH=d.sub==='pardo'?'pardo':'rosado';
   const tipoIg=()=>!hvP()||claveP(d.producto,subH)===claveD(d),precioE=()=>{prE=cliE===d.clienteId&&tipoIg()?num(d.precio):precioCliente(cliE,claveP(d.producto,subH),d.fecha)||num(d.precio);calcE()};
   const calcE=()=>{sumE();const bruto=r2(pes.reduce((a,p)=>a+num(p.bruto),0)),n=num($('#ej-n').value),t=hv||gsE?0:num($('#ej-t').value),aves=num($('#ej-a').value),dev=gsE?0:r2(num($('#ej-d').value)),tara=r2(n*t),mg=gsE?num($('#ej-mg').value):0,merma=esM?r2(aves*fm):gsE?r2(aves*mg):0,
       neto=r2(bruto-tara-dev+merma),imp=r2(neto*prE);
-    $('#ej-r').innerHTML=(hv?`<div class="line"><span>${hjCfg()?'Jabas':'Huevos'}</span><span>${n}</span></div>`:`<div class="line"><span>Bruto (${pes.filter(p=>num(p.bruto)>0).length} pesadas)</span><span>${KG(bruto)} kg</span></div>${gsE?'':`<div class="line"><span>Tara (${n} × ${KG(t)})</span><span>− ${KG(tara)} kg</span></div><div class="line"><span>Devolución</span><span>− ${KG(dev)} kg</span></div>`}`)+`${gsE&&merma?`<div class="line"><span>Merma (${aves} gallinas × ${KG(mg)})</span><span>+ ${KG(merma)} kg</span></div>`:''}${esM?`<div class="line"><span>Merma (${aves} × ${fm.toFixed(2)})</span><span>+ ${KG(merma)} kg</span></div>`:''}<hr><div class="line" style="font-weight:600"><span>Neto</span><span>${KG(neto)} kg</span></div>${cliE!==d.clienteId||!tipoIg()?`<div class="line"><span>Precio${tipoIg()?'':' huevo '+subH} de ${esc(S.clientes[cliE]?.nombre||'')}</span><span>${S$(prE)} /kg${prE!==num(d.precio)?` (antes ${S$(d.precio)})`:''}</span></div>`:''}<div class="line"><span>Importe</span><span>${S$(imp)} (antes ${S$(d.importe)})</span></div>`;
+    $('#ej-r').innerHTML=(pvE?'':hv?`<div class="line"><span>${hjCfg()?'Jabas':'Huevos'}</span><span>${n}</span></div>`:`<div class="line"><span>Bruto (${pes.filter(p=>num(p.bruto)>0).length} pesadas)</span><span>${KG(bruto)} kg</span></div>${gsE?'':`<div class="line"><span>Tara (${n} × ${KG(t)})</span><span>− ${KG(tara)} kg</span></div><div class="line"><span>Devolución</span><span>− ${KG(dev)} kg</span></div>`}`)+`${gsE&&merma?`<div class="line"><span>Merma (${aves} gallinas × ${KG(mg)})</span><span>+ ${KG(merma)} kg</span></div>`:''}${esM?`<div class="line"><span>Merma (${aves} × ${fm.toFixed(2)})</span><span>+ ${KG(merma)} kg</span></div>`:''}<hr><div class="line" style="font-weight:600"><span>Neto</span><span>${KG(neto)} kg</span></div>${cliE!==d.clienteId||!tipoIg()?`<div class="line"><span>Precio${tipoIg()?'':' huevo '+subH} de ${esc(S.clientes[cliE]?.nombre||'')}</span><span>${S$(prE)} /kg${prE!==num(d.precio)?` (antes ${S$(d.precio)})`:''}</span></div>`:''}<div class="line"><span>Importe</span><span>${S$(imp)} (antes ${S$(d.importe)})</span></div>`;
     return{bruto,n,t,aves,dev,tara,mg,merma,neto,imp}};
   if($('#ej-cli')){const sc=$('#ej-cli');clienteOpts(sc,{tipo:d.producto});if(S.clientes[d.clienteId]&&![...sc.options].some(o=>o.value===d.clienteId))sc.insertAdjacentHTML('beforeend',`<option value="${d.clienteId}">${esc(S.clientes[d.clienteId].nombre)}</option>`);sc.value=d.clienteId;makeCombo(sc);$('#ej-cli-q').value=S.clientes[d.clienteId]?.nombre||'';
     sc.onchange=()=>{cliE=sc.value||d.clienteId;precioE()}}
@@ -1924,7 +1954,7 @@ function editarJabas(id){
   $('#ej-addp').onclick=()=>{pes.push({envases:hjE?num(S.config.huevoJabas):0,aves:0,bruto:''});drawP();$('#ej-p'+(pes.length-1)).focus()};
   $('#ej-p0')&&$('#ej-p0').focus();
   $('#ej-no').onclick=()=>root.innerHTML='';
-  $('#ej-f').onsubmit=async e=>{e.preventDefault();const v=calcE();if(v.bruto<=0){toast('Anota al menos un peso bruto');return}if(v.neto<=0){toast('Con esos datos el neto queda en cero');return}
+  $('#ej-f').onsubmit=async e=>{e.preventDefault();const v=calcE();if(v.bruto<=0){toast(pvE?'Anota el peso neto':'Anota al menos un peso bruto');return}if(v.neto<=0){toast('Con esos datos el neto queda en cero');return}
     if(esM&&!v.aves){toast('Para beneficiado + merma anota la cantidad de pollos');return}
     if(gsE&&!v.aves){toast('Anota el número de gallinas');return}
     if(hjE&&!v.n){toast('Anota el número de jabas');return}
@@ -1938,46 +1968,46 @@ function editarJabas(id){
 let atF=today(), atTipo='', atModo='si';
 const atKey=f=>'erp-env-'+NEG+'-'+f;
 function atEnviados(f){try{return new Set(JSON.parse(localStorage.getItem(atKey(f))||'[]'))}catch(_){return new Set()}}
-function marcarEnviado(cid,f=atF){const st=atEnviados(f);st.add(cid);try{localStorage.setItem(atKey(f),JSON.stringify([...st]))}catch(_){}
+function marcarEnviado(cid,f=atF,L=linK()){const st=atEnviados(f);st.add(claveL(cid,L));try{localStorage.setItem(atKey(f),JSON.stringify([...st]))}catch(_){}
   if(route==='clientes')renderAten($('#view'))}
 function atendidos(f,tipo){const by={};
-  list('despachos').filter(d=>d.fecha===f&&(!tipo||d.producto===tipo)).forEach(d=>{const o=by[d.clienteId]||(by[d.clienteId]={cid:d.clienteId,imp:0,kg:0,ts:d.ts||0,prods:new Set()});o.imp+=num(d.importe);o.kg+=num(d.neto);o.prods.add(d.producto);o.ts=Math.min(o.ts,d.ts||0)});
+  list('despachos').filter(d=>d.fecha===f&&(!tipo||d.producto===tipo)).forEach(d=>{const L=linP(d.producto),k=claveL(d.clienteId,L),o=by[k]||(by[k]={k,L,cid:d.clienteId,imp:0,kg:0,ts:d.ts||0,prods:new Set()});o.imp+=num(d.importe);o.kg+=num(d.neto);o.prods.add(d.producto);o.ts=Math.min(o.ts,d.ts||0)});
   return Object.values(by).filter(x=>S.clientes[x.cid]).sort((a,b)=>sortName(S.clientes[a.cid],S.clientes[b.cid]))}
 /* clientes NO despachados ese día que tienen saldo pendiente */
-function noAtendidos(f,tipo){const ya=new Set(list('despachos').filter(d=>d.fecha===f&&(!tipo||d.producto===tipo)).map(d=>d.clienteId));
-  return list('clientes').filter(c=>!ya.has(c.id)&&(!tipo||mismoTipo(c,tipo))).map(c=>{const mv=movimientosCliente(c.id).filter(r=>r.fecha<=f);
-    const ud=list('despachos').filter(d=>d.clienteId===c.id&&d.fecha<f).map(d=>d.fecha).sort().pop()||'';
-    return {cid:c.id,sal:mv.length?mv[mv.length-1].saldo:0,ult:mv.length?mv[mv.length-1].fecha:f,ud,tipo:c.tipo||'vivo'}}).filter(x=>x.sal>0.004).sort((a,b)=>sortName(S.clientes[a.cid],S.clientes[b.cid]))}
+function noAtendidos(f,tipo){const ya=new Set(list('despachos').filter(d=>d.fecha===f&&(!tipo||d.producto===tipo)).map(d=>claveL(d.clienteId,linP(d.producto))));
+  return list('clientes').flatMap(c=>(tipo&&pavoOn()?[linP(tipo)]:lineas()).map(L=>({c,L,k:claveL(c.id,L)}))).filter(({c,k})=>!ya.has(k)&&(!tipo||mismoTipo(c,tipo))).map(({c,L,k})=>{const mv=movimientosCliente(c.id,L).filter(r=>r.fecha<=f);
+    const ud=list('despachos').filter(d=>d.clienteId===c.id&&enL(d,L)&&d.fecha<f).map(d=>d.fecha).sort().pop()||'';
+    return {k,L,cid:c.id,sal:mv.length?mv[mv.length-1].saldo:0,ult:mv.length?mv[mv.length-1].fecha:f,ud,tipo:L==='pavo'?'pavo':c.tipo||'vivo'}}).filter(x=>x.sal>0.004).sort((a,b)=>sortName(S.clientes[a.cid],S.clientes[b.cid]))}
 const listaAt=()=>atModo==='no'?noAtendidos(atF,atTipo):atendidos(atF,atTipo);
 /* al abrir cualquier kardex: desde 2 días antes de la fecha de trabajo hasta esa fecha */
-function kxDefault(hasta=WD,cid=cliSel){let desde=addDays(hasta,-2);
-  if(cid){const ds=list('despachos').filter(d=>d.clienteId===cid&&d.fecha<=hasta),ps=list('pagos').filter(p=>p.clienteId===cid&&p.fecha<=hasta);
+function kxDefault(hasta=WD,cid=cliSel,L=linK()){let desde=addDays(hasta,-2);
+  if(cid){const ds=list('despachos').filter(d=>d.clienteId===cid&&enL(d,L)&&d.fecha<=hasta),ps=list('pagos').filter(p=>p.clienteId===cid&&enL(p,L)&&p.fecha<=hasta);
     /* si no compró en los últimos 3 días: mostrar desde la última fecha en que se le dio pollo */
     const last=ds.reduce((m,d)=>d.fecha>m?d.fecha:m,'');if(last&&last<desde)desde=last;
     /* si quedó en cero antes, mostrar solo lo que viene después de ese cero */
     const mov=f=>ds.some(d=>d.fecha>f)||ps.some(p=>p.fecha>f);
-    for(let d=addDays(hasta,-1);d>=desde;d=addDays(d,-1)){if(Math.abs(saldoAl(cid,d))<0.005&&mov(d)){desde=addDays(d,1);break}}}
+    for(let d=addDays(hasta,-1);d>=desde;d=addDays(d,-1)){if(Math.abs(saldoAl(cid,d,L))<0.005&&mov(d)){desde=addDays(d,1);break}}}
   kx={pre:'2',desde,hasta}}
-function abrirAtendido(cid){cliSel=cid;kxDefault(atF);
-  if(atModo==='no'){const x=noAtendidos(atF,atTipo).find(y=>y.cid===cid);if(x&&x.ult<kx.desde)kx={pre:'',desde:x.ult,hasta:atF}}
+function abrirAtendido(k){selCli(k);kxDefault(atF);
+  if(atModo==='no'){const x=noAtendidos(atF,atTipo).find(y=>y.k===k);if(x&&x.ult<kx.desde)kx={pre:'',desde:x.ult,hasta:atF}}
   go('clientes')}
 function renderAten(el){
   const box=$('#at-list',el); if(!box)return;
-  const xs=listaAt(), env=atEnviados(atF), n=xs.filter(x=>env.has(x.cid)).length, NO=atModo==='no';
+  const xs=listaAt(), env=atEnviados(atF), n=xs.filter(x=>env.has(x.k)).length, kS=cliSel&&claveL(cliSel,linK()), NO=atModo==='no';
   $$('#at-modo button',el).forEach(b=>b.classList.toggle('on',b.dataset.am===atModo));
   $('#at-t',el).textContent=NO?(atF===today()?'Clientes no despachados hoy':'Clientes no despachados el '+fdate(atF)):(atF===today()?'Clientes atendidos hoy':'Clientes atendidos el '+fdate(atF));
   $('#at-cnt',el).textContent=xs.length?`${n} de ${xs.length} enviados`:'';
   $('#at-next',el).hidden=!xs.length||n===xs.length;
-  box.innerHTML=NO?(xs.length?xs.map(x=>{const c=S.clientes[x.cid],on=x.cid===cliSel,ok=env.has(x.cid);
-    return `<button type="button" class="at-chip ${on?'on':''} ${ok?'ok':''}" data-at="${x.cid}" title="Ver estado de cuenta de ${esc(c.nombre)}"><span class="at-n">${ok?'✓ ':''}${esc(c.nombre)}</span><span class="at-m">${x.tipo&&x.tipo!=='beneficiado'?PRODS1(x.tipo):PRODS1('beneficiado')} · ${x.ud?'último despacho '+fdate(x.ud):'sin despachos'}</span><span class="at-s">Debe ${S$(x.sal)}</span></button>`}).join('')
+  box.innerHTML=NO?(xs.length?xs.map(x=>{const c=S.clientes[x.cid],on=x.k===kS,ok=env.has(x.k);
+    return `<button type="button" class="at-chip ${on?'on':''} ${ok?'ok':''}" data-at="${x.k}" title="Ver estado de cuenta de ${esc(c.nombre)}"><span class="at-n">${ok?'✓ ':''}${esc(c.nombre)}</span><span class="at-m">${x.tipo&&x.tipo!=='beneficiado'?PRODS1(x.tipo):PRODS1('beneficiado')} · ${x.ud?'último despacho '+fdate(x.ud):'sin despachos'}</span><span class="at-s">Debe ${S$(x.sal)}</span></button>`}).join('')
     :`<div class="empty" style="padding:10px">Todos los clientes ${atTipo?'de '+PRODC[atTipo].toLowerCase()+' ':''}con deuda fueron despachados el ${fdate(atF)}, o nadie tiene saldo pendiente.</div>`)
-   :xs.length?xs.map(x=>{const c=S.clientes[x.cid],sal=saldoAl(x.cid,atF),on=x.cid===cliSel,ok=env.has(x.cid);
-    return `<button type="button" class="at-chip ${on?'on':''} ${ok?'ok':''}" data-at="${x.cid}" title="Ver estado de cuenta de ${esc(c.nombre)}"><span class="at-n">${ok?'✓ ':''}${esc(c.nombre)}</span>${prodsNeg().length>1?`<span class="at-m">${[...x.prods].map(PRODS1).join(' + ')}</span>`:''}<span class="at-m">Venta del día ${S$(x.imp)}</span><span class="at-s">Saldo ${S$(sal)}</span></button>`}).join('')
+   :xs.length?xs.map(x=>{const c=S.clientes[x.cid],sal=saldoAl(x.cid,atF,x.L),on=x.k===kS,ok=env.has(x.k);
+    return `<button type="button" class="at-chip ${on?'on':''} ${ok?'ok':''}" data-at="${x.k}" title="Ver estado de cuenta de ${esc(c.nombre)}"><span class="at-n">${ok?'✓ ':''}${esc(c.nombre)}</span>${prodsNeg().length>1?`<span class="at-m">${[...x.prods].map(PRODS1).join(' + ')}</span>`:''}<span class="at-m">Venta del día ${S$(x.imp)}</span><span class="at-s">Saldo ${S$(sal)}</span></button>`}).join('')
     :`<div class="empty" style="padding:10px">No hay despachos ${atTipo?'de '+PRODC[atTipo].toLowerCase()+' ':''}el ${fdate(atF)}.</div>`;
 }
 let cliTipo='', cliSel=null, cliQ='', kx={pre:'2',desde:addDays(today(),-2),hasta:today()};
 function kardexDiaTSV(cid,fecha){
-  const c=S.clientes[cid]; const d=diasKardex(cid).find(x=>x.fecha===fecha); if(!d)return '';
+  const c=S.clientes[cid]; const d=diasKardex(cid,linK()).find(x=>x.fecha===fecha); if(!d)return '';
   const n=v=>num(v).toFixed(2), L=[];
   if(S.config.kardexSimple){L.push([c.nombre]);L.push(['FECHA','PESO NETO','PRECIO','IMPORTE DEL DIA','SALDO ANTERIOR','A CUENTA','SALDO TOTAL']);
     const fin=[n(d.anterior),n(d.acuenta),n(d.total)];
@@ -2003,32 +2033,34 @@ const libs={};
 function cargarLib(src){return libs[src]||(libs[src]=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete libs[src];ko(new Error('lib'))};document.head.appendChild(sc)}))}
 const LIB_H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', LIB_PDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 function trabajando(msg){const r=$('#modal-root');r.innerHTML=`<div class="modal-bg" style="z-index:45"><div class="modal" style="max-width:320px;align-items:center;text-align:center"><div class="spin"></div><p style="margin:0">${esc(msg)}</p></div></div>`;return ()=>{r.innerHTML=''}}
-async function renderKardex(cid,desde,hasta,totales){
+async function renderKardex(cid,desde,hasta,totales,L=linK()){
   await cargarLib(LIB_H2C);
   const c=S.clientes[cid]; const box=document.createElement('div'); box.className='kx-export'+(S.config.kardexTicket&&!S.config.kardexEstado?' tkm':'');
-  box.innerHTML=(S.config.kardexEstado?'':`<div class="exp-head"><span style="margin-left:auto">Estado de cuenta del ${fdate(desde<'2001'?(diasKardex(cid)[0]?.fecha||desde):desde)} al ${fdate(hasta)}</span></div>`)+kardexPlanilla(cid,desde,hasta,{edit:false,totales});
+  box.innerHTML=(S.config.kardexEstado?'':`<div class="exp-head"><span style="margin-left:auto">Estado de cuenta${L==='pavo'?' de PAVO':''} del ${fdate(desde<'2001'?(diasKardex(cid,L)[0]?.fecha||desde):desde)} al ${fdate(hasta)}</span></div>`)+kardexPlanilla(cid,desde,hasta,{edit:false,totales,L});
   document.body.appendChild(box);
   try{ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
     const SC=2; const canvas=await window.html2canvas(box,{scale:SC,backgroundColor:'#ffffff',logging:false,windowWidth:box.scrollWidth+40});
     const top=box.getBoundingClientRect().top;
     const blocks=[...box.querySelectorAll('tbody.day, tfoot')].map(e=>{const r=e.getBoundingClientRect();return {y:Math.round((r.top-top)*SC),h:Math.round(r.height*SC),foot:e.tagName==='TFOOT'}});
-    return {canvas,blocks,nombre:c.nombre};
+    return {canvas,blocks,nombre:c.nombre+(L==='pavo'?' PAVO':'')};
   } finally { box.remove() }
 }
 const nomArch=(n,desde,hasta,ext)=>`kardex-${n.replace(/[^\w]+/g,'-')}-${desde<'2001'?'todo':desde}-a-${hasta}.${ext}`;
 function copiarKardexImagen(cid,desde,hasta){
+  const L=linK();
   const fin=trabajando('Preparando la imagen del kardex…');
   const blobP=renderKardex(cid,desde,hasta,false).then(r=>new Promise(ok=>r.canvas.toBlob(ok,'image/png')));
   let copiado;
   try{copiado=navigator.clipboard.write([new ClipboardItem({'image/png':blobP})])}catch(e){copiado=Promise.reject(e)}
-  copiado.then(()=>{fin();marcarEnviado(cid);toast('Imagen copiada. Abre el chat de WhatsApp y pégala (Ctrl+V).')})
+  copiado.then(()=>{fin();marcarEnviado(cid,atF,L);toast('Imagen copiada. Abre el chat de WhatsApp y pégala (Ctrl+V).')})
     .catch(async()=>{try{const b=await blobP;fin();if(!b){toast('No se pudo crear la imagen');return}
-      toast('Tu navegador no deja copiar imágenes aquí: se descargará para que la adjuntes en WhatsApp.');marcarEnviado(cid);await descargar2(nomArch(S.clientes[cid].nombre,desde,hasta,'png'),b)}
+      toast('Tu navegador no deja copiar imágenes aquí: se descargará para que la adjuntes en WhatsApp.');marcarEnviado(cid,atF,L);await descargar2(nomArch(S.clientes[cid].nombre+(L==='pavo'?' PAVO':''),desde,hasta,'png'),b)}
       catch(_){fin();toast('No se pudo crear la imagen. Revisa tu conexión e inténtalo otra vez.')}});
 }
 async function descargarKardexImagen(cid,desde,hasta){
+  const L=linK();
   const fin=trabajando('Preparando la imagen del kardex…');
-  try{const r=await renderKardex(cid,desde,hasta,false);const b=await new Promise(ok=>r.canvas.toBlob(ok,'image/png'));fin();marcarEnviado(cid);await descargar2(nomArch(r.nombre,desde,hasta,'png'),b)}
+  try{const r=await renderKardex(cid,desde,hasta,false);const b=await new Promise(ok=>r.canvas.toBlob(ok,'image/png'));fin();marcarEnviado(cid,atF,L);await descargar2(nomArch(r.nombre,desde,hasta,'png'),b)}
   catch(_){fin();toast('No se pudo crear la imagen. Revisa tu conexión e inténtalo otra vez.')}
 }
 async function exportarKardexPDF(cid,desde,hasta){
@@ -2050,7 +2082,7 @@ async function descargar2(nombre,blob){
   try{await downloads.save({filename:nombre,data:blob});toast('Archivo listo: '+nombre)}catch(e){if(e&&e.code!=='declined')toast('No se pudo descargar el archivo')}
 }
 function kardexTexto(cid,desde,hasta){
-  const c=S.clientes[cid]; const ds=diasKardex(cid).filter(d=>inRange(d.fecha,desde,hasta)); const L=[`*${c.nombre.toUpperCase()}*`,`Estado de cuenta · ${S.config.negocio||'MSP Management'}`,''];
+  const c=S.clientes[cid]; const ds=diasKardex(cid,linK()).filter(d=>inRange(d.fecha,desde,hasta)); const L=[`*${c.nombre.toUpperCase()}*`,`Estado de cuenta · ${S.config.negocio||'MSP Management'}`,''];
   ds.forEach(d=>{L.push(`*${fechaLarga(d.fecha)}*`);
     d.desp.forEach(x=>{L.push(`${PRODN(x)} · ${x.envases} ${ENV[x.producto]}s`);L.push(`Pesos: ${(x.pesadas||[]).map(p=>+num(p.bruto).toFixed(2)).join(' + ')}`);
       L.push(`Bruto ${+num(x.bruto).toFixed(2)} − Tara ${+num(x.tara).toFixed(2)}${num(x.dev)?` − Dev ${+num(x.dev).toFixed(2)}`:''} = Neto ${+num(x.neto).toFixed(2)} kg`);L.push(`Precio ${S$(x.precio)} → ${S$(x.importe)}`)});
@@ -2062,7 +2094,7 @@ function kardexTexto(cid,desde,hasta){
   return L.join('\n');
 }
 V.clientes={
-  mount(el,arg){if(arg){cliSel=arg;kxDefault()}
+  mount(el,arg){if(arg){selCli(arg);kxDefault()}
     el.innerHTML=`<div class="panel at-panel" id="c-aten"><div class="panel-h"><div><h2 id="at-t">Clientes atendidos hoy</h2><span class="hint" id="at-cnt"></span></div>
       <div class="seg" id="at-modo"><button type="button" data-am="si" class="${atModo==='si'?'on':''}">Despachados</button><button type="button" data-am="no" class="${atModo==='no'?'on':''}">No despachados con deuda</button></div>
       <div class="row"><div class="seg" id="at-tipo">${segProds(prodsNeg().length>2?'Todos':'Ambos').map(([k,t])=>`<button type="button" data-att="${k}" class="${k===atTipo?'on':''}">${t}</button>`).join('')}</div>
@@ -2074,28 +2106,29 @@ V.clientes={
      $('#at-tipo',el).onclick=e=>{const b=e.target.closest('[data-att]');if(!b)return;atTipo=b.dataset.att;$$('#at-tipo button',el).forEach(x=>x.classList.toggle('on',x===b));renderAten(el)};
      $('#at-list',el).onclick=e=>{const b=e.target.closest('[data-at]');if(b)abrirAtendido(b.dataset.at)};
      $('#at-modo',el).onclick=e=>{const b=e.target.closest('[data-am]');if(!b)return;atModo=b.dataset.am;renderAten(el)};
-     $('#at-next',el).onclick=()=>{const xs=listaAt(),env=atEnviados(atF);const i=xs.findIndex(x=>x.cid===cliSel);
-       const nx=[...xs.slice(i+1),...xs.slice(0,Math.max(0,i+1))].find(x=>!env.has(x.cid)&&x.cid!==cliSel);if(nx)abrirAtendido(nx.cid);else toast('Ya enviaste el estado de cuenta a todos los clientes de este día')}}
+     $('#at-next',el).onclick=()=>{const xs=listaAt(),env=atEnviados(atF);const kS=cliSel&&claveL(cliSel,linK()),i=xs.findIndex(x=>x.k===kS);
+       const nx=[...xs.slice(i+1),...xs.slice(0,Math.max(0,i+1))].find(x=>!env.has(x.k)&&x.k!==kS);if(nx)abrirAtendido(nx.k);else toast('Ya enviaste el estado de cuenta a todos los clientes de este día')}}
     el.addEventListener('click',async e=>{
+      const kl=e.target.closest('[data-kl]');if(kl){if(kxL!==kl.dataset.kl){kxL=kl.dataset.kl;kxDefault();V.clientes.refresh(el)}return}
       const si=e.target.closest('[data-si]');if(si){editarSaldoInicial(si.dataset.si);return}
       const ejb=e.target.closest('[data-ejab]');if(ejb){editarJabas(ejb.dataset.ejab);return}
       if(e.target.closest('#c-masivo')){const p=$('#c-sip');p.hidden=!p.hidden;if(!p.hidden)renderSaldosMasivo();return}
       if(e.target.closest('#sim-save')){guardarSaldosMasivo();return}
       if(e.target.closest('#sim-close')){$('#c-sip').hidden=true;return}
-      const t=e.target.closest('[data-cli]');if(t&&!e.target.closest('#c-sip')){cliSel=t.dataset.cli;kxDefault();go('clientes')}
+      const t=e.target.closest('[data-cli]');if(t&&!e.target.closest('#c-sip')){selCli(t.dataset.cli);kxDefault();go('clientes')}
       if(e.target.closest('#c-back')){cliSel=null;go('clientes')}
       const cp=e.target.closest('[data-copy]');if(cp&&cliSel){const t=kardexDiaTSV(cliSel,cp.dataset.copy);
         navigator.clipboard.writeText(t).then(()=>toast('Día '+fdate(cp.dataset.copy)+' copiado. Pégalo en Excel o en WhatsApp.'),()=>toast('No se pudo copiar en esta vista'));return}
       if(e.target.closest('#c-new')){$('#c-form').hidden=false;$('#cf-nombre').focus()}
       if(e.target.closest('#c-cancel')){const f=$('#c-form');f.hidden=true;f.reset();delete f.dataset.id;$('#cf-title').textContent='Nuevo cliente'}
       if(e.target.closest('#c-edit')){editCliente(S.clientes[cliSel])}
-      if(e.target.closest('#c-pay')){go('cobranzas',cliSel)}
-      if(e.target.closest('#c-desp')){draft.cliente=cliSel;draft.precioManual=false;{const t=S.clientes[cliSel]?.tipo;if(t){draft.producto=t;draft.tara=''}}go('pesaje')}
-      if(e.target.closest('#c-csv')){const c=S.clientes[cliSel];const ds=diasKardex(cliSel).filter(d=>inRange(d.fecha,kx.desde,kx.hasta));const rows=[['Fecha','Producto',c.tipo==='beneficiado'?'#Pollos':'#Jabas','Peso bruto','Pesos','Tara','Dev','Neto','Precio','Importe del día','Saldo anterior','Sub total del día','A cuenta','Pagos','Saldo total']];
+      if(e.target.closest('#c-pay')){go('cobranzas',claveL(cliSel,linK()))}
+      if(e.target.closest('#c-desp')){draft.cliente=cliSel;draft.precioManual=false;{const t=linK()==='pavo'?'pavo':S.clientes[cliSel]?.tipo;if(t){draft.producto=t;draft.tara=''}}go('pesaje')}
+      if(e.target.closest('#c-csv')){const c=S.clientes[cliSel];const ds=diasKardex(cliSel,linK()).filter(d=>inRange(d.fecha,kx.desde,kx.hasta));const rows=[['Fecha','Producto',c.tipo==='beneficiado'?'#Pollos':'#Jabas','Peso bruto','Pesos','Tara','Dev','Neto','Precio','Importe del día','Saldo anterior','Sub total del día','A cuenta','Pagos','Saldo total']];
         ds.forEach(d=>{const pg=d.pagos.map(p=>p.medio+' '+num(p.monto).toFixed(2)).join(' | ');
           if(!d.desp.length)rows.push([d.fecha,d.solo?'Saldo inicial':'Solo pago','','','','','','','',0,d.anterior,d.subtotal,d.acuenta,pg,d.total]);
           d.desp.forEach((x,i)=>rows.push([d.fecha,PRODN(x),cantKx(x),x.bruto,(x.pesadas||[]).map(p=>p.bruto).join(' + '),x.tara,x.dev||0,x.neto,x.precio,x.importe,i?'':d.anterior,i?'':d.subtotal,i?'':d.acuenta,i?'':pg,i?'':d.total]))});
-        descargar(`kardex-${c.nombre.replace(/[^\w]+/g,'-')}-${today()}.csv`,csv(rows))}
+        descargar(`kardex-${(c.nombre+(linK()==='pavo'?' PAVO':'')).replace(/[^\w]+/g,'-')}-${today()}.csv`,csv(rows))}
       if(e.target.closest('#c-delcli')){const c=S.clientes[cliSel];
         if(movimientosCliente(cliSel).some(r=>r.col)){toast('Este cliente tiene movimientos. Anúlalos antes de eliminarlo.');return}
         if(await confirmar('Eliminar cliente',`Se eliminará a ${c.nombre}.`)){await del('clientes',cliSel);cliSel=null;go('clientes')}}
@@ -2116,8 +2149,8 @@ V.clientes={
     renderAten(el);
     const body=$('#c-body',el); const focusId=document.activeElement&&document.activeElement.id;
     if(cliSel&&S.clientes[cliSel]){
-      if(body.dataset.v!=='det'+cliSel){body.dataset.v='det'+cliSel;const c=S.clientes[cliSel];
-        body.innerHTML=`<button class="back" id="c-back">← Todos los clientes</button><div class="stack" style="margin-top:10px"><div id="c-det"></div>${formCliente()}<div class="panel"><div class="panel-h"><h2>Kardex · estado de cuenta</h2><div class="row"><button class="sm" id="c-img">Copiar imagen para WhatsApp</button><button class="sm" id="c-imgdl">Descargar imagen</button><button class="sm" id="c-pdf" hidden>Exportar PDF</button><button class="sm ghost" id="c-csv">CSV</button></div></div>
+      if(body.dataset.v!=='det'+claveL(cliSel,linK())){body.dataset.v='det'+claveL(cliSel,linK());const c=S.clientes[cliSel];
+        body.innerHTML=`<button class="back" id="c-back">← Todos los clientes</button><div class="stack" style="margin-top:10px"><div id="c-det"></div>${formCliente()}<div class="panel"><div class="panel-h"><h2>Kardex${linK()?' de '+(linK()==='pavo'?'pavo':'pollo'):''} · estado de cuenta</h2><div class="row"><button class="sm" id="c-img">Copiar imagen para WhatsApp</button><button class="sm" id="c-imgdl">Descargar imagen</button><button class="sm" id="c-pdf" hidden>Exportar PDF</button><button class="sm ghost" id="c-csv">CSV</button></div></div>
           <div class="row"><div class="seg" id="kx-pre">${[['hoy','Día de hoy'],['2','Últimos 2 días'],['7','7 días'],['30','30 días'],['mes','Este mes'],['todo','Todo']].map(([k,t])=>`<button type="button" data-kx="${k}">${t}</button>`).join('')}</div><label class="f" style="flex:0 1 160px">Desde<input type="date" id="kx-d"></label><label class="f" style="flex:0 1 160px">Hasta<input type="date" id="kx-h"></label></div>
           <div id="c-kx"></div></div></div>`;
         const syncKx=()=>{$('#kx-d',body).value=kx.desde;$('#kx-h',body).value=kx.hasta;$$('#kx-pre button',body).forEach(b=>b.classList.toggle('on',b.dataset.kx===kx.pre))};syncKx();
@@ -2128,17 +2161,18 @@ V.clientes={
         $('#c-img',body).onclick=()=>copiarKardexImagen(cliSel,kx.desde,kx.hasta);
         $('#c-imgdl',body).onclick=()=>descargarKardexImagen(cliSel,kx.desde,kx.hasta);
         $('#c-pdf',body).onclick=()=>exportarKardexPDF(cliSel,kx.desde,kx.hasta);}
-      const c=S.clientes[cliSel]; const s=saldoCliente(c.id); const a=antiguedad(c.id); const lim=num(c.limite);
+      const c=S.clientes[cliSel]; const LK=linK(),s=saldoCliente(c.id,LK); const a=antiguedad(c.id,today(),LK); const lim=num(c.limite),sT=LK?saldoCliente(c.id):s;
       $('#c-det',body).innerHTML=`<div class="cli-head"><div><h1>${esc(c.nombre)}${ej(c)}</h1><p class="sub">${[c.telefono,c.direccion].filter(Boolean).map(esc).join(' · ')||'Sin datos de contacto'}</p>${c.notas?`<p class="hint" style="margin:6px 0 0">${esc(c.notas)}</p>`:''}</div>
-        <div class="row"><button class="pri" id="c-desp">Nuevo despacho</button><button id="c-pay">Registrar pago</button><button data-si="${c.id}">Saldo inicial</button><button class="ghost" id="c-edit">Editar datos</button><button class="dan" id="c-delcli">Eliminar</button></div></div>`+statusBanner()+
+        <div class="row"><button class="pri" id="c-desp">Nuevo despacho</button><button id="c-pay">Registrar pago</button>${LK==='pavo'?'':`<button data-si="${c.id}">Saldo inicial</button>`}<button class="ghost" id="c-edit">Editar datos</button><button class="dan" id="c-delcli">Eliminar</button></div></div>`+statusBanner()+
+        (LK?`<div class="cta-l" role="group" aria-label="Cuenta">${lineas().map(L=>{const v=saldoCliente(c.id,L);return `<button type="button" data-kl="${L}" class="${L===LK?'on':''}" aria-pressed="${L===LK}"><span>${L==='pavo'?'Pavo':'Pollo'}</span><b class="${v>0.004?'debe':'haber'}">${v<-0.004?'A favor '+S$(-v):S$(v)}</b></button>`}).join('')}</div>`:'')+
         `<div class="kpis" style="margin-top:16px">
-          <div class="kpi"><h3>Saldo actual</h3><div class="v ${s>0?'debe':'haber'}">${S$(s)}</div><div class="n">${s>0?'Te debe':'Sin deuda'}</div></div>
+          <div class="kpi"><h3>Saldo actual${LK?' de '+LK:''}</h3><div class="v ${s>0?'debe':'haber'}">${S$(s)}</div><div class="n">${s>0?'Te debe':'Sin deuda'}</div></div>
           <div class="kpi"><h3>Deuda más antigua</h3><div class="v">${a.dias===null?'—':a.dias+' días'}</div><div class="n">${agePill(a.dias)}</div></div>
-          <div class="kpi"><h3>Límite de crédito</h3><div class="v">${lim?S$(lim):'Sin límite'}</div><div class="n">${lim?`Disponible ${S$(Math.max(0,lim-s))}`:'No se controla'}</div></div>
-          <div class="kpi"><h3>Su precio hoy</h3><div class="v" style="font-size:22px">${prodsPr().map(k=>PRODC[k]+' '+precioCliente(c.id,k).toFixed(2)).join(' · ')}</div><div class="n">Diferencial ${(hvP()?TIPOS_HV:['vivo','beneficiado']).map(k=>fmtDif(difCli(c,k))).join(' / ')} sobre el base</div></div>
+          <div class="kpi"><h3>Límite de crédito</h3><div class="v">${lim?S$(lim):'Sin límite'}</div><div class="n">${lim?`Disponible ${S$(Math.max(0,lim-sT))}`:'No se controla'}</div></div>
+          <div class="kpi"><h3>Su precio hoy</h3><div class="v" style="font-size:22px">${prodsPr().filter(k=>!LK||linP(k)===LK).map(k=>PRODC[k]+' '+precioCliente(c.id,k).toFixed(2)).join(' · ')}</div><div class="n">Diferencial ${(LK==='pavo'?['pavo']:hvP()?TIPOS_HV:['vivo','beneficiado']).map(k=>fmtDif(difCli(c,k))).join(' / ')} sobre el base</div></div>
         </div>`;
-      $('#c-kx',body).innerHTML=kardexPlanilla(c.id,kx.desde,kx.hasta);
-      {const dd=diasKardex(c.id).filter(d=>inRange(d.fecha,kx.desde,kx.hasta)&&d.desp.length);const pb=$('#c-pdf',body);
+      $('#c-kx',body).innerHTML=kardexPlanilla(c.id,kx.desde,kx.hasta,{L:LK});
+      {const dd=diasKardex(c.id,LK).filter(d=>inRange(d.fecha,kx.desde,kx.hasta)&&d.desp.length);const pb=$('#c-pdf',body);
        pb.hidden=!(dd.length&&daysBetween(dd[0].fecha,dd[dd.length-1].fecha)+1>7);}
     } else {
       cliSel=null;
@@ -2151,8 +2185,8 @@ V.clientes={
         $('#c-tipo',body).onclick=e=>{const b=e.target.closest('[data-ct]');if(!b)return;cliTipo=b.dataset.ct;$$('#c-tipo button',body).forEach(x=>x.classList.toggle('on',x===b));V.clientes.refresh(el)};
         $('#c-q',body).value=cliQ;$('#c-q',body).oninput=e=>{cliQ=e.target.value;V.clientes.refresh(el)}}
       const q=cliQ.toLowerCase(); const cs=list('clientes').filter(c=>(!cliTipo||mismoTipo(c,cliTipo))&&(!q||[c.nombre,c.telefono,c.direccion].join(' ').toLowerCase().includes(q))).sort(sortName);
-      $('#c-list',body).innerHTML=cs.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Atraso</th><th class="n">Límite</th><th class="n">Saldo inicial</th><th class="n">Saldo</th></tr></thead><tbody>${cs.map(c=>{const s=saldoCliente(c.id),a=antiguedad(c.id),lim=num(c.limite);
-        return `<tr class="click" data-cli="${c.id}"><td><b>${esc(c.nombre)}</b>${c.tipo?` <span class="pill ${c.tipo==='vivo'?'p-n':'p-warn'}">${c.tipo==='vivo'?'Vivo':c.tipo==='gallina'?'Gallina':c.tipo==='huevo'?'Huevo':S.config.nombreBenef||'Benef.'}</span>`:''}${ej(c)}${lim&&s>lim?' <span class="pill p-bad">sobre límite</span>':''}</td><td class="mono">${esc(c.telefono||'')}</td><td>${s>0.004?agePill(a.dias):'<span class="pill p-ok">Al día</span>'}</td><td class="n">${lim?S$(lim):'—'}</td><td class="n">${num(c.saldoInicial)?`<button class="sm ghost mono" data-si="${c.id}" title="Cambiar saldo inicial">${S$(c.saldoInicial)} <span class="hint">${fdate(c.fechaSaldo)}</span></button>`:`<button class="sm" data-si="${c.id}">+ Agregar</button>`}</td><td class="n ${s>0.004?'debe':''}">${S$(s)}</td></tr>`}).join('')}</tbody></table></div>`
+      $('#c-list',body).innerHTML=cs.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Atraso</th><th class="n">Límite</th><th class="n">Saldo inicial</th>${pavoOn()?'<th class="n">Saldo pollo</th><th class="n">Saldo pavo</th>':'<th class="n">Saldo</th>'}</tr></thead><tbody>${cs.map(c=>{const s=saldoCliente(c.id),a=antiguedad(c.id),lim=num(c.limite);
+        return `<tr class="click" data-cli="${c.id}"><td><b>${esc(c.nombre)}</b>${c.tipo?` <span class="pill ${c.tipo==='vivo'?'p-n':'p-warn'}">${c.tipo==='vivo'?'Vivo':c.tipo==='gallina'?'Gallina':c.tipo==='huevo'?'Huevo':S.config.nombreBenef||'Benef.'}</span>`:''}${ej(c)}${lim&&s>lim?' <span class="pill p-bad">sobre límite</span>':''}</td><td class="mono">${esc(c.telefono||'')}</td><td>${s>0.004?agePill(a.dias):'<span class="pill p-ok">Al día</span>'}</td><td class="n">${lim?S$(lim):'—'}</td><td class="n">${num(c.saldoInicial)?`<button class="sm ghost mono" data-si="${c.id}" title="Cambiar saldo inicial">${S$(c.saldoInicial)} <span class="hint">${fdate(c.fechaSaldo)}</span></button>`:`<button class="sm" data-si="${c.id}">+ Agregar</button>`}</td>${lineas().map(L=>{const v=L?saldoCliente(c.id,L):s;return `<td class="n ${v>0.004?'debe':''}"${L?` data-cli="${claveL(c.id,L)}"`:''}>${S$(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`
         :`<div class="empty">${list('clientes').length?'Ningún cliente coincide con la búsqueda.':'Aún no tienes clientes. Pulsa <b>+ Nuevo cliente</b> y registra su saldo anterior para empezar su kardex.'}</div>`;
     }
     if(focusId&&$('#'+focusId)&&document.activeElement!==$('#'+focusId))$('#'+focusId).focus();
@@ -2189,7 +2223,7 @@ function formCliente(){return `<form class="panel" id="c-form" hidden autocomple
   <div class="row" ${hvP()?'hidden':''}><label class="f">Diferencial vivo S/ por kg<input class="num" name="dif_vivo" id="cf-dv" inputmode="decimal" placeholder="0.00"></label><label class="f">Diferencial beneficiado S/ por kg<input class="num" name="dif_beneficiado" id="cf-db" inputmode="decimal" placeholder="0.00"></label></div>
   <div class="row"><label class="f">Saldo anterior S/<input class="num" name="saldoInicial" id="cf-si" inputmode="decimal" placeholder="0.00"></label><label class="f">Fecha del saldo<input type="date" name="fechaSaldo" id="cf-fs"></label></div>
   <p class="hint" style="margin:0">${hvP()?'Si dejas un precio vacío, el cliente paga el precio base de ese tipo de huevo. Rige desde hoy; también puedes cambiarlo en Precio del día.':'También puedes cambiar estos precios desde Precio del día. El diferencial se suma al precio base del día (usa negativo para clientes con descuento).'} El saldo anterior es lo que el cliente ya te debía antes de usar este sistema.</p>
-  <div class="row"><label class="f">Compra principalmente<select name="tipo" id="cf-tipo">${prodsNeg().filter(k=>k!=='gallina'||!prodsNeg().includes('beneficiado')).map(k=>`<option value="${k}">${PROD[k]}${k==='beneficiado'&&prodsNeg().includes('gallina')?' y gallina':''}</option>`).join('')}</select></label><label class="f" style="flex:2 1 220px">Notas<input name="notas" id="cf-notas"></label></div>
+  <div class="row"><label class="f">Compra principalmente<select name="tipo" id="cf-tipo">${prodsNeg().filter(k=>k!=='pavo'&&(k!=='gallina'||!prodsNeg().includes('beneficiado'))).map(k=>`<option value="${k}">${PROD[k]}${k==='beneficiado'&&prodsNeg().includes('gallina')?' y gallina':''}</option>`).join('')}</select></label><label class="f" style="flex:2 1 220px">Notas<input name="notas" id="cf-notas"></label></div>
   <div class="row"><button class="pri" type="submit">Guardar cliente</button><button type="button" id="c-cancel">Cancelar</button></div></form>`}
 function editCliente(c){const f=$('#c-form');f.hidden=false;f.dataset.id=c.id;$('#cf-title').textContent='Editar cliente';
   f.nombre.value=c.nombre||'';f.telefono.value=c.telefono||'';f.direccion.value=c.direccion||'';f.limite.value=c.limite||'';if(hvP())TIPOS_HV.forEach(k=>f['pre_'+k].value=difCli(c,k)&&precioVigente()[k]?precioCliente(c.id,k).toFixed(2):'');f.dif_vivo.value=difCli(c,'vivo')||'';f.dif_beneficiado.value=difCli(c,'beneficiado')||'';f.saldoInicial.value=c.saldoInicial||'';f.fechaSaldo.value=c.fechaSaldo||'';f.notas.value=c.notas||'';f.tipo.value=c.tipo||'vivo';f.nombre.focus()}
@@ -2197,12 +2231,13 @@ function editCliente(c){const f=$('#c-form');f.hidden=false;f.dataset.id=c.id;$(
 /* ---- COBRANZAS ---- */
 let cobCli='';
 V.cobranzas={
-  mount(el,arg){if(arg)cobCli=arg;
+  mount(el,arg){if(arg){const[i,l]=String(arg).split('|');cobCli=i;cobL=l==='pavo'?'pavo':'pollo'}
     el.innerHTML=headHTML('Cuentas por cobrar','Registra los pagos y revisa la antigüedad de la deuda de cada cliente.')+
     `<div class="kpis" id="cb-k"></div>
     <div class="grid g2">
       <form class="panel" id="cb-form" autocomplete="off"><h2>Registrar pago de cliente</h2>
         <label class="f">Cliente<select name="cli" id="cb-cli"></select></label>
+        ${pavoOn()?`<div class="f">El pago es de la cuenta de${segL('cb-ln',cobL)}</div>`:''}
         <div class="hint" id="cb-saldo"></div>
         <div class="row"><label class="f">Monto S/<input class="num" name="monto" id="cb-monto" inputmode="decimal" required></label><label class="f">Fecha<input type="date" name="fecha" id="cb-fecha"></label></div>
         <div class="row"><label class="f">Medio<select name="medio" id="cb-medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></label><label class="f">N° operación / nota<input name="ref" id="cb-ref"></label></div>
@@ -2212,14 +2247,17 @@ V.cobranzas={
     <div class="panel" id="cb-ef" hidden></div>
     <div class="panel"><div class="panel-h"><h2>Cartera por antigüedad</h2><button class="sm" id="cb-csv">Descargar CSV</button></div><div id="cb-cart"></div></div>`;
     const f=$('#cb-form',el); f.fecha.value=WD;
-    makeCombo(f.cli); f.cli.onchange=()=>{cobCli=f.cli.value;saldoInfo()};
+    makeCombo(f.cli); const pintaL=()=>$$('#cb-ln button',el).forEach(b=>b.classList.toggle('on',b.dataset.ln===cobL));
+    if($('#cb-ln',el))$('#cb-ln',el).onclick=e=>{const b=e.target.closest('[data-ln]');if(!b)return;cobL=b.dataset.ln;pintaL();saldoInfo()};
+    /* al elegir el cliente se marca la cuenta que debe; si debe en las dos, pollo */
+    f.cli.onchange=()=>{cobCli=f.cli.value;if(pavoOn()&&S.clientes[cobCli]){cobL=saldoCliente(cobCli,'pollo')<=0.004&&saldoCliente(cobCli,'pavo')>0.004?'pavo':'pollo';pintaL()}saldoInfo()};
     f.onsubmit=async e=>{e.preventDefault();const c=S.clientes[f.cli.value];const m=r2(num(f.monto.value));
       if(!c){toast('Elige el cliente que paga');return} if(m<=0){toast('Escribe el monto del pago');return}
-      if(await put('pagos',uid(),{clienteId:c.id,monto:m,fecha:f.fecha.value||today(),medio:f.medio.value,ref:f.ref.value.trim(),ts:Date.now(),...(S.config.pagosUsuario&&SES?{por:SES.u}:{})})){toast(`Pago de ${S$(m)} registrado a ${c.nombre}`);f.monto.value='';f.ref.value=''}};
+      if(await put('pagos',uid(),{clienteId:c.id,monto:m,fecha:f.fecha.value||today(),medio:f.medio.value,ref:f.ref.value.trim(),ts:Date.now(),...(pavoOn()&&cobL==='pavo'?{linea:'pavo'}:{}),...(S.config.pagosUsuario&&SES?{por:SES.u}:{})})){toast(`Pago de ${S$(m)} registrado a ${c.nombre}${pavoOn()?' en su cuenta de '+cobL:''}`);f.monto.value='';f.ref.value=''}};
     el.addEventListener('click',e=>{const t=e.target.closest('[data-cli]');if(t)go('clientes',t.dataset.cli);
-      if(e.target.closest('#cb-csv')){const r=cartera();descargar(`cartera-${today()}.csv`,csv([['Cliente','Teléfono','0-7 días','8-15 días','16-30 días','Más de 30','Saldo','Días deuda más antigua'],...r.map(x=>[x.c.nombre,x.c.telefono||'',x.a.a7.toFixed(2),x.a.a15.toFixed(2),x.a.a30.toFixed(2),x.a.mas.toFixed(2),x.s.toFixed(2),x.a.dias??''])]))}});
+      if(e.target.closest('#cb-csv')){const r=cartera();descargar(`cartera-${today()}.csv`,csv([['Cliente','Teléfono','0-7 días','8-15 días','16-30 días','Más de 30','Saldo','Días deuda más antigua'],...r.map(x=>[x.c.nombre+(x.L==='pavo'?' (PAVO)':''),x.c.telefono||'',x.a.a7.toFixed(2),x.a.a15.toFixed(2),x.a.a30.toFixed(2),x.a.mas.toFixed(2),x.s.toFixed(2),x.a.dias??''])]))}});
     bindDel(el);
-    function saldoInfo(){const c=S.clientes[f.cli.value];$('#cb-saldo',el).innerHTML=c?`Saldo actual de ${esc(c.nombre)}: <b class="debe">${S$(saldoCliente(c.id))}</b>`:''}
+    function saldoInfo(){const c=S.clientes[f.cli.value];$('#cb-saldo',el).innerHTML=!c?'':pavoOn()?`Saldo de ${esc(c.nombre)}: ${lineas().map(L=>{const v=saldoCliente(c.id,L);return `${L} <b class="${v>0.004?'debe':'haber'}">${v<-0.004?'a favor '+S$(-v):S$(v)}</b>`}).join(' · ')}`:`Saldo actual de ${esc(c.nombre)}: <b class="debe">${S$(saldoCliente(c.id))}</b>`}
     this.saldoInfo=saldoInfo;
   },
   refresh(el){
@@ -2227,7 +2265,7 @@ V.cobranzas={
     const r=cartera(); const tot=k=>r.reduce((a,x)=>a+x.a[k],0);
     $('#cb-k',el).innerHTML=[['Total por cobrar',S$(r.reduce((a,x)=>a+x.s,0)),'debe'],['0 a 7 días',S$(tot('a7'))],['8 a 15 días',S$(tot('a15'))],['16 a 30 días',S$(tot('a30'))],['Más de 30 días',S$(tot('mas')),'debe']]
       .map(([n,v,c])=>`<div class="kpi"><h3>${n}</h3><div class="v ${c||''}">${v}</div></div>`).join('');
-    $('#cb-cart',el).innerHTML=r.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Atraso</th><th class="n">0-7 d</th><th class="n">8-15 d</th><th class="n">16-30 d</th><th class="n">+30 d</th><th class="n">Saldo</th></tr></thead><tbody>${r.map(x=>`<tr class="click" data-cli="${x.c.id}"><td><b>${esc(x.c.nombre)}</b>${ej(x.c)}</td><td>${agePill(x.a.dias)}</td>${['a7','a15','a30','mas'].map(k=>`<td class="n">${x.a[k]>0?S$(x.a[k]):''}</td>`).join('')}<td class="n debe">${S$(x.s)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ningún cliente tiene saldo pendiente.</div>';
+    $('#cb-cart',el).innerHTML=r.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Atraso</th><th class="n">0-7 d</th><th class="n">8-15 d</th><th class="n">16-30 d</th><th class="n">+30 d</th><th class="n">Saldo</th></tr></thead><tbody>${r.map(x=>`<tr class="click" data-cli="${claveL(x.c.id,x.L)}"><td><b>${esc(x.c.nombre)}</b>${pillL(x.L)}${ej(x.c)}</td><td>${agePill(x.a.dias)}</td>${['a7','a15','a30','mas'].map(k=>`<td class="n">${x.a[k]>0?S$(x.a[k]):''}</td>`).join('')}<td class="n debe">${S$(x.s)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ningún cliente tiene saldo pendiente.</div>';
     {const on=!!S.config.depositosPesaje,x=$('#cb-ef',el);x.hidden=!on;if(on){const E=efectivoDatos(WD),q=S.config.usuarioPesaje||'usuario de pesaje',t=WD===today()?'hoy':'el '+fdate(WD);
       const tb=(h,fs,pie,vacio)=>fs.length?`<div class="tbl-wrap"><table><thead><tr>${h}</tr></thead><tbody>${fs.join('')}</tbody><tfoot>${pie}</tfoot></table></div>`:`<div class="empty">${vacio}</div>`;
       x.innerHTML=`<div class="panel-h"><h2>Efectivo de ${esc(q)} · ${WD===today()?'hoy':fdate(WD)}</h2><span class="hint">${WD===today()?'En vivo: se actualiza solo':'Fecha de trabajo elegida'}</span></div>
@@ -2238,13 +2276,14 @@ V.cobranzas={
     $('#cb-hoy-t',el).textContent=WD===today()?'Pagos recibidos hoy':'Pagos recibidos el '+fdate(WD);
     const ph=list('pagos').filter(p=>p.fecha===WD).sort((a,b)=>(b.ts||0)-(a.ts||0));
     /* S.config.pagosUsuario: quién registró cada pago (campo por) y a qué hora */
-    const pu=!!S.config.pagosUsuario;$('#cb-hoy',el).innerHTML=ph.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Medio</th>${pu?'<th>Registrado por</th>':''}<th class="n">Monto</th><th></th></tr></thead><tbody>${ph.map(p=>`<tr><td>${esc(S.clientes[p.clienteId]?.nombre||'—')}${ej(p)}</td><td>${esc(p.medio)}${p.ref?` <span class="hint">${esc(p.ref)}</span>`:''}</td>${pu?`<td>${p.por?`<b>${esc(String(p.por).toUpperCase())}</b>`:'<span class="hint">Sin dato</span>'}${p.ts?`<div class="hint">${horaTs(p.ts)}</div>`:''}</td>`:''}<td class="n haber">${S$(p.monto)}</td><td><button class="dan sm" data-del="pagos:${p.id}">Anular</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="${pu?3:2}">Total</td><td class="n">${S$(ph.reduce((a,p)=>a+num(p.monto),0))}</td><td></td></tr></tfoot></table></div>`:'<div class="empty">Aún no registras pagos hoy.</div>';
+    const pu=!!S.config.pagosUsuario;$('#cb-hoy',el).innerHTML=ph.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Medio</th>${pu?'<th>Registrado por</th>':''}<th class="n">Monto</th><th></th></tr></thead><tbody>${ph.map(p=>`<tr><td>${esc(S.clientes[p.clienteId]?.nombre||'—')}${pavoOn()?pillL(linD(p)):''}${ej(p)}</td><td>${esc(p.medio)}${p.ref?` <span class="hint">${esc(p.ref)}</span>`:''}</td>${pu?`<td>${p.por?`<b>${esc(String(p.por).toUpperCase())}</b>`:'<span class="hint">Sin dato</span>'}${p.ts?`<div class="hint">${horaTs(p.ts)}</div>`:''}</td>`:''}<td class="n haber">${S$(p.monto)}</td><td><button class="dan sm" data-del="pagos:${p.id}">Anular</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="${pu?3:2}">Total</td><td class="n">${S$(ph.reduce((a,p)=>a+num(p.monto),0))}</td><td></td></tr></tfoot></table></div>`:'<div class="empty">Aún no registras pagos hoy.</div>';
   }
 };
-function cartera(){return list('clientes').map(c=>({c,s:saldoAl(c.id,WD),a:antiguedad(c.id,WD)})).filter(x=>x.s>0.004).sort((a,b)=>(b.a.dias??-1)-(a.a.dias??-1)||b.s-a.s)}
+function cartera(){return list('clientes').flatMap(c=>lineas().map(L=>({c,L,s:saldoAl(c.id,WD,L),a:antiguedad(c.id,WD,L)}))).filter(x=>x.s>0.004).sort((a,b)=>(b.a.dias??-1)-(a.a.dias??-1)||b.s-a.s)}
 
 /* ---- PROVEEDORES ---- */
 let cpFilas=[{env:'',bruto:''}];
+const pvPV=()=>pavoOn()&&pvL==='pavo';
 let provSel=null, pvR={desde:addDays(today(),-29),hasta:today()};
 /* estado de cuenta con proveedor: compras (peso neto, precio) y abonos; saldo positivo = a tu favor */
 function provEstado(pid,desde,hasta){
@@ -2279,7 +2318,7 @@ function provKxHTML(pid,desde,hasta,{edit=false,pagina=''}={}){
   const body=D.days.map(d=>`<tbody class="day">${d.rows.map(r=>{
     if(r.tipo==='Compra'){const c=S.compras[r.id]||{};const neto=num(c.kg),tara=num(c.tara),merma=num(c.merma),dev=num(c.dev),bruto=c.bruto?num(c.bruto):r2(neto+tara-merma+dev),und=num(c.aves);
       T.und+=und;T.bruto+=bruto;T.tara+=tara;T.merma+=merma;T.dev+=dev;T.neto+=neto;T.compras+=r.cargo;
-      return `<tr><td>${fdate(r.fecha)}</td><td class="pk-doc">${esc(c.ref||'Compra')} <span class="pk-pr">${c.producto==='huevo'?(c.sub==='pardo'?'HP':c.sub==='rosado'?'HR':'H'):c.producto==='gallina'?'G':c.producto==='beneficiado'?'B':'V'}</span></td><td>${n2(neto)}</td><td>${n2(c.precio)}</td><td>${n2(r.cargo)}</td><td></td><td>${sg(r.saldo)}</td>${edit?`<td class="pk-act"><button class="xs" data-edit="compras:${r.id}">Editar</button><button class="xs" data-del="compras:${r.id}">Anular</button></td>`:''}</tr>`}
+      return `<tr><td>${fdate(r.fecha)}</td><td class="pk-doc">${esc(c.ref||'Compra')} <span class="pk-pr">${c.producto==='huevo'?(c.sub==='pardo'?'HP':c.sub==='rosado'?'HR':'H'):c.producto==='gallina'?'G':c.producto==='pavo'?'P':c.producto==='beneficiado'?'B':'V'}</span></td><td>${n2(neto)}</td><td>${n2(c.precio)}</td><td>${n2(r.cargo)}</td><td></td><td>${sg(r.saldo)}</td>${edit?`<td class="pk-act"><button class="xs" data-edit="compras:${r.id}">Editar</button><button class="xs" data-del="compras:${r.id}">Anular</button></td>`:''}</tr>`}
     if(r.tipo==='Pago'){const x=S.pagosprov[r.id]||{};T.pagos+=r.abono;
       return `<tr><td>${fdate(r.fecha)}</td><td class="pk-doc" colspan="3">${esc((x.medio||'').toUpperCase())}${x.ref?' Op. '+esc(x.ref):''}</td><td></td><td class="pk-pago">${n2(r.abono)}</td><td>${sg(r.saldo)}</td>${edit?`<td class="pk-act"><button class="xs" data-edit="pagosprov:${r.id}">Editar</button><button class="xs" data-del="pagosprov:${r.id}">Anular</button></td>`:''}</tr>`}
     T.compras+=r.cargo;T.pagos+=r.abono;
@@ -2352,18 +2391,18 @@ async function provEstadoPDF(pid,desde,hasta){
 }
 V.proveedores={
   mount(el){
-    el.innerHTML=headHTML('Proveedores','Compras a granjas y lo que les debes.','<button class="pri" id="pv-new">+ Nuevo proveedor</button>')+
-    `<form class="panel" id="pv-form" hidden autocomplete="off"><h2>Nuevo proveedor</h2>
-      <div class="row"><label class="f" style="flex:1 1 200px">Marca del pollo<input name="marca" id="pvf-n" list="pv-marcas" placeholder="Ej. SAN FERNANDO" required></label><label class="f" style="flex:1 1 220px">Empresa proveedora<input name="empresa" id="pvf-e" list="pv-emps" placeholder="Ej. AVICOLA JOSMEL E." required></label></div>
+    el.innerHTML=headHTML('Proveedores','Compras a granjas y lo que les debes.','<button class="pri" id="pv-new">+ Nuevo proveedor</button>')+(pavoOn()?`<div class="cta-l" id="pv-ln" role="group" aria-label="Producto">${[['pollo','Pollo'],['pavo','Pavo']].map(([k,t])=>`<button type="button" data-ln="${k}" class="${k===pvL?'on':''}" aria-pressed="${k===pvL}"><span>${t}</span><b></b></button>`).join('')}</div>`:'')+
+    `<form class="panel" id="pv-form" hidden autocomplete="off"><h2>Nuevo proveedor${pavoOn()?' de '+pvL:''}</h2>
+      <div class="row"><label class="f" style="flex:1 1 200px">Marca${pvPV()?'':' del pollo'}<input name="marca" id="pvf-n" list="pv-marcas" placeholder="Ej. SAN FERNANDO" required></label><label class="f" style="flex:1 1 220px">Empresa proveedora<input name="empresa" id="pvf-e" list="pv-emps" placeholder="Ej. AVICOLA JOSMEL E." required></label></div>
       <datalist id="pv-marcas"><option value="SAN FERNANDO"><option value="SAN CIRILO"></datalist><datalist id="pv-emps"></datalist>
       <p class="hint" style="margin:0">Se registra como <b>MARCA (EMPRESA)</b>. Así puedes tener SAN FERNANDO de distintas empresas, cada uno con su propia cuenta.</p>
-      <div class="row"><label class="f">Teléfono<input name="telefono" id="pvf-t"></label><label class="f">RUC<input name="ruc" id="pvf-r" inputmode="numeric"></label><label class="f">Tara por jaba (kg)<input class="num" name="tara" id="pvf-ta" inputmode="decimal" placeholder="${S.config.taraJaba}"></label></div>
+      <div class="row"><label class="f">Teléfono<input name="telefono" id="pvf-t"></label><label class="f">RUC<input name="ruc" id="pvf-r" inputmode="numeric"></label><label class="f" ${pvPV()?'hidden':''}>Tara por jaba (kg)<input class="num" name="tara" id="pvf-ta" inputmode="decimal" placeholder="${S.config.taraJaba}"></label></div>
       <div class="row"><label class="f">Saldo inicial S/ (negativo si es a tu favor)<input class="num" name="saldoInicial" id="pvf-s" inputmode="decimal" placeholder="0.00"></label><label class="f">Fecha del saldo<input type="date" name="fechaSaldo" id="pvf-f"></label></div>
       <div class="row"><button class="pri" type="submit">Guardar proveedor</button><button type="button" id="pv-cancel">Cancelar</button></div></form>
     <div class="grid g2">
-      <form class="panel" id="cp-form" autocomplete="off"><div class="panel-h"><h2>Registrar compra</h2><div class="seg" id="cp-modo"><button type="button" data-cm="pesadas">Por pesadas</button><button type="button" data-cm="neto">Neto directo</button></div></div>
+      <form class="panel" id="cp-form" autocomplete="off"><div class="panel-h"><h2>Registrar compra${pavoOn()?' de '+pvL:''}</h2><div class="seg" id="cp-modo"><button type="button" data-cm="pesadas">Por pesadas</button><button type="button" data-cm="neto">Neto directo</button></div></div>
         <div class="row"><label class="f" style="flex:2 1 200px">Proveedor<select name="prov" id="cp-prov"></select></label><label class="f">Fecha<input type="date" name="fecha" id="cp-fecha"></label></div>
-        <div class="row"><label class="f">Producto<select name="producto" id="cp-prod">${(S.config.soloProd?['vivo','beneficiado']:prodsNeg()).map(k=>`<option value="${k}">${PROD[k]}</option>`).join('')}</select></label><label class="f" ${S.config.pesajeSinAves?'hidden':''}>Aves<input class="num" name="aves" id="cp-aves" inputmode="numeric"></label><label class="f">Jabas<input class="num" name="jabas" id="cp-jabas" inputmode="numeric"></label></div>
+        <div class="row"><label class="f">Producto<select name="producto" id="cp-prod">${(pvPV()?['pavo']:S.config.soloProd?['vivo','beneficiado']:prodsNeg().filter(k=>k!=='pavo')).map(k=>`<option value="${k}">${PROD[k]}</option>`).join('')}</select></label><label class="f" ${S.config.pesajeSinAves?'hidden':''}>Aves<input class="num" name="aves" id="cp-aves" inputmode="numeric"></label><label class="f">Jabas<input class="num" name="jabas" id="cp-jabas" inputmode="numeric"></label></div>
         <div class="f cp-hvw" id="cp-hvw" hidden>Tipo de huevo<div class="seg full" id="cp-hv"><button type="button" data-ht="rosado">Rosado</button><button type="button" data-ht="pardo">Pardo</button></div></div>
         <div id="cp-pes" class="stack" style="gap:10px" hidden>
           <div class="tbl-wrap"><table class="pes"><thead><tr id="cp-head"></tr></thead><tbody id="cp-rows"></tbody></table></div>
@@ -2376,14 +2415,14 @@ V.proveedores={
         <div class="hint" id="cp-phint"></div>
         <label class="f">Guía / nota<input name="ref" id="cp-ref"></label>
         <div><button class="pri" type="submit">Registrar compra</button></div></form>
-      <form class="panel" id="pp-form" autocomplete="off"><h2>Pagar a proveedor</h2>
+      <form class="panel" id="pp-form" autocomplete="off"><h2>Pagar a proveedor${pavoOn()?' de '+pvL:''}</h2>
         <label class="f">Proveedor<select name="prov" id="pp-prov"></select></label>
         <div class="hint" id="pp-saldo"></div>
         <div class="row"><label class="f">Monto S/<input class="num" name="monto" id="pp-monto" inputmode="decimal" required></label><label class="f">Fecha<input type="date" name="fecha" id="pp-fecha"></label></div>
         <div class="row"><label class="f">Medio<select name="medio" id="pp-medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></label><label class="f">N° operación<input name="ref" id="pp-ref"></label></div>
         <div><button class="pri" type="submit">Registrar pago</button></div></form>
     </div>
-    <div class="panel"><h2>Saldos con proveedores</h2><div id="pv-list"></div></div>
+    <div class="panel"><h2>Saldos con proveedores${pavoOn()?' de '+pvL:''}</h2><div id="pv-list"></div></div>
     <div class="panel"><div class="panel-h"><h2 id="pv-cmp-t">Compras del día</h2><span class="hint">Toca Editar para cambiar la fecha u otros datos</span></div><div id="pv-compras"></div></div>
     <div class="panel" id="pv-kx-p" hidden><div class="panel-h"><h2 id="pv-kx-t"></h2><div class="row"><button class="sm" id="pv-ed">Editar</button><button class="sm" id="pv-si">Saldo inicial</button><button class="sm" id="pv-bo" style="color:var(--debe,#b42318)">Borrar</button><button class="sm" id="pv-kx-close">Cerrar</button></div></div>
       <div class="row pe-ctl"><h3 style="flex:1 1 100%">Periodo del estado de cuenta</h3><label class="f" style="flex:0 1 160px">Desde<input type="date" id="pe-d"></label><label class="f" style="flex:0 1 160px">Hasta<input type="date" id="pe-h"></label><button class="sm" id="pe-img">Copiar / descargar imagen</button><button class="sm" id="pe-pdf">Exportar PDF</button></div>
@@ -2392,12 +2431,13 @@ V.proveedores={
      d.onchange=()=>{pvR.desde=d.value||pvR.desde;this.refresh(el)};h.onchange=()=>{pvR.hasta=h.value||pvR.hasta;this.refresh(el)};
      $('#pe-img',el).onclick=()=>provSel&&provKxImagen(provSel,pvR.desde,pvR.hasta);
      $('#pe-pdf',el).onclick=()=>provSel&&provKxPDF(provSel,pvR.desde,pvR.hasta)}
+    if($('#pv-ln',el))$('#pv-ln',el).onclick=e=>{const b=e.target.closest('[data-ln]');if(!b||b.dataset.ln===pvL)return;pvL=b.dataset.ln;provSel=null;cpFilas=[{env:'',bruto:''}];go('proveedores')};
     const pf=$('#pv-form',el),cf=$('#cp-form',el),xf=$('#pp-form',el);
     cf.fecha.value=WD;xf.fecha.value=WD;
     $('#pv-new',el).onclick=()=>{pf.hidden=false;$('#pv-emps',el).innerHTML=[...new Set(list('proveedores').map(p=>p.empresa).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');pf.marca.focus()};$('#pv-cancel',el).onclick=()=>pf.hidden=true;
     pf.onsubmit=async e=>{e.preventDefault();const marca=pf.marca.value.trim().toUpperCase(),empresa=pf.empresa.value.trim().toUpperCase();if(!marca||!empresa)return;const n=`${marca} (${empresa})`;
-      if(list('proveedores').some(p=>p.nombre===n)){toast(n+' ya está registrado');return}
-      if(await put('proveedores',uid(),{nombre:n,marca,empresa,telefono:pf.telefono.value.trim(),ruc:pf.ruc.value.trim(),...(pf.tara.value.trim()!==''?{tara:num(pf.tara.value)}:{}),saldoInicial:num(pf.saldoInicial.value),fechaSaldo:pf.fechaSaldo.value||today()})){toast('Proveedor registrado');pf.reset();pf.hidden=true}};
+      if(list('proveedores').some(p=>p.nombre===n&&(!pavoOn()||linD(p)===pvL))){toast(n+' ya está registrado');return}
+      if(await put('proveedores',uid(),{nombre:n,marca,empresa,...(pvPV()?{linea:'pavo'}:{}),telefono:pf.telefono.value.trim(),ruc:pf.ruc.value.trim(),...(pf.tara.value.trim()!==''?{tara:num(pf.tara.value)}:{}),saldoInicial:num(pf.saldoInicial.value),fechaSaldo:pf.fechaSaldo.value||today()})){toast('Proveedor registrado');pf.reset();pf.hidden=true}};
     const imp=()=>{cf.querySelector('#cp-imp').value=S$(r2(num(cf.kg.value)*num(cf.precio.value)));if(cpModo()==='pesadas')cpRead()};
     const netoC=()=>{if(num(cf.bruto.value)>0){cf.kg.value=r2(num(cf.bruto.value)-num(cf.tara.value)+num(cf.merma.value)-num(cf.dev.value));}imp()};
     ['bruto','tara','merma','dev'].forEach(k=>cf[k].oninput=netoC);
@@ -2417,7 +2457,7 @@ V.proveedores={
     cf.precio.oninput=()=>{cpPM=true;imp()};
     cf.prov.addEventListener('change',()=>{cpPM=false;cpPrecio();const pt=S.proveedores[cf.prov.value]?.tara;$('#cp-taraU').value=pt!=null&&pt!==''?pt:'';cpRows();cpRead()});cf.producto.addEventListener('change',()=>{cpPM=false;pintaT();cpPrecio()});cf.fecha.addEventListener('change',()=>{cpPM=false;cpPrecio()});
     /* --- compra por pesadas, como en el despacho --- */
-    const cpModo=()=>chCfg()||S.config.compraModo==='pesadas'?'pesadas':'neto';
+    const cpModo=()=>pvPV()?'neto':chCfg()||S.config.compraModo==='pesadas'?'pesadas':'neto';
     const cpTot=()=>{const ch=chCfg(),tu=ch?0:$('#cp-taraU').value!==''?num($('#cp-taraU').value):num(S.config.taraJaba);let j=0,b=0,h=0;cpFilas.forEach(f=>{if(num(f.bruto)>0){j+=num(f.env);b+=num(f.bruto);h+=num(f.hv)}});
       const tara=r2(j*tu),dev=r2(num($('#cp-devP').value)),merma=ch?0:r2(num($('#cp-mermaP').value));return {tu,j,h,b:r2(b),tara,dev,merma,neto:r2(b-tara-dev+merma)}};
     const cpRows=()=>{const ch=chCfg();$('#cp-head').closest('table').classList.toggle('ch',ch);$('#cp-head').closest('table').classList.toggle('sin-nh',ch&&sinNH());$('#cp-head').innerHTML='<th class="idx">#</th><th class="n">N° jabas</th>'+(ch?(sinNH()?'':'<th class="n">N° huevos</th>')+'<th class="n">Peso neto kg</th>':'<th class="n">Peso bruto kg</th><th class="n">Tara kg</th><th class="n">Neto kg</th>')+'<th></th>';
@@ -2431,7 +2471,7 @@ V.proveedores={
     const cpSync=()=>{const m=cpModo(),ch=chCfg();this._cm=m+ch+sinNH();pintaT();
       $('#cp-modo').hidden=ch;cf.producto.closest('.row').hidden=ch&&prodsNeg().length===1;cf.jabas.closest('label').hidden=ch;cf.aves.closest('label').hidden=ch||!!S.config.pesajeSinAves;
       $('#cp-taraU').closest('label').hidden=ch;$('#cp-mermaP').closest('label').hidden=ch;$('#cp-hint').textContent=`Enter en el peso ${ch?'neto':'bruto'} agrega otra pesada`;
-      $$('#cp-modo button').forEach(b=>b.classList.toggle('on',b.dataset.cm===m));$('#cp-pes').hidden=m!=='pesadas';$('#cp-man').hidden=m==='pesadas';
+      $$('#cp-modo button').forEach(b=>b.classList.toggle('on',b.dataset.cm===m));$('#cp-pes').hidden=m!=='pesadas';$('#cp-man').hidden=m==='pesadas'||pvPV();if(pvPV()){$('#cp-modo').hidden=true;cf.producto.closest('.row').hidden=true}
       cf.kg.readOnly=m==='pesadas';cf.jabas.readOnly=m==='pesadas';if($('#cp-taraU').value==='')$('#cp-taraU').placeholder=String(S.config.taraJaba);if(m==='pesadas'){cpRows();cpRead()}else imp()};
     this.cpSync=cpSync;
     $('#cp-modo').onclick=async e=>{const b=e.target.closest('[data-cm]');if(!b)return;S.config={...S.config,compraModo:b.dataset.cm};cpSync();
@@ -2469,15 +2509,16 @@ V.proveedores={
   refresh(el){
     {const pv=$('#cp-prov',el).value;provOpts($('#cp-prov',el));provOpts($('#pp-prov',el));this.ppInfo();
      if(this.cpPrecio&&($('#cp-prov',el).value!==pv||!$('#cp-precio',el).value))this.cpPrecio()}
-    {const m=(chCfg()||S.config.compraModo==='pesadas'?'pesadas':'neto')+chCfg()+sinNH();if(this._cm!==m&&this.cpSync)this.cpSync()}
-    const ps=list('proveedores').filter(p=>!p.interno).sort(sortName); const mes=WD.slice(0,7);
+    {const m=(pvPV()?'neto':chCfg()||S.config.compraModo==='pesadas'?'pesadas':'neto')+chCfg()+sinNH();if(this._cm!==m&&this.cpSync)this.cpSync()}
+    const enP=p=>!pavoOn()||linD(p)===pvL,ps=list('proveedores').filter(p=>!p.interno&&enP(p)).sort(sortName); const mes=WD.slice(0,7);
+    $$('#pv-ln [data-ln]',el).forEach(b=>{const t=r2(list('proveedores').filter(p=>!p.interno&&linD(p)===b.dataset.ln).reduce((a,p)=>a+saldoProv(p.id),0)),x=$('b',b);x.textContent=t<-0.004?'A favor '+S$(-t):S$(t);x.className=t>0.004?'debe':'haber'});
     const grupos={}; ps.forEach(p=>{const k=p.empresa||p.nombre;(grupos[k]=grupos[k]||[]).push(p)});
     const fila=p=>{const cm=list('compras').filter(c=>c.proveedorId===p.id&&c.fecha.startsWith(mes)).reduce((a,c)=>a+num(c.importe),0);const mvp=movimientosProv(p.id).filter(r=>r.fecha<=WD);const s=mvp.length?mvp[mvp.length-1].saldo:0;
       return {cm,s,html:`<tr class="click" data-prov="${p.id}"><td><b>${esc(p.marca||p.nombre)}</b>${ej(p)}</td><td class="mono">${esc(p.telefono||'')}</td><td class="n">${S$(cm)}</td><td class="n ${s>0.004?'debe':s<-0.004?'haber':''}">${s<-0.004?'A favor '+S$(-s):S$(s)}</td></tr>`}};
     $('#pv-list',el).innerHTML=ps.length?`<div class="tbl-wrap"><table><thead><tr><th>Marca</th><th>Teléfono</th><th class="n">Comprado este mes</th><th class="n">Saldo</th></tr></thead>${Object.keys(grupos).sort().map(g=>{const fs=grupos[g].map(fila);
       return `<tbody><tr><th colspan="4" style="text-align:left;font-size:12px">${esc(g)}</th></tr>${fs.map(f=>f.html).join('')}${fs.length>1?`<tr><td><b>Total ${esc(g)}</b></td><td></td><td class="n"><b>${S$(fs.reduce((a,f)=>a+f.cm,0))}</b></td>${(()=>{const t=fs.reduce((a,f)=>a+f.s,0);return `<td class="n ${t>0.004?'debe':'haber'}"><b>${t<-0.004?'A favor '+S$(-t):S$(t)}</b></td>`})()}</tr>`:''}</tbody>`}).join('')}</table></div>`:'<div class="empty">Registra tu primer proveedor con <b>+ Nuevo proveedor</b>.</div>';
-    $('#pv-cmp-t',el).textContent=WD===today()?'Compras de hoy':'Compras del '+fdate(WD);
-    const cs=list('compras').filter(c=>c.fecha===WD).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.ts||0)-(a.ts||0));
+    $('#pv-cmp-t',el).textContent=(pavoOn()?'Compras de '+pvL+' ':'Compras ')+(WD===today()?'de hoy':'del '+fdate(WD));
+    const cs=list('compras').filter(c=>c.fecha===WD&&enP(c)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.ts||0)-(a.ts||0));
     $('#pv-compras',el).innerHTML=cs.length?`<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Proveedor</th><th>Producto</th>${chNH()?'<th class="n">Huevos</th>':chCfg()||S.config.pesajeSinAves?'':'<th class="n">Aves</th>'}<th class="n">Jabas</th><th class="n">Kg</th><th class="n">Precio</th><th class="n">Importe</th><th>Guía</th><th></th></tr></thead><tbody>${cs.map(c=>`<tr><td class="mono">${fdate(c.fecha)}</td><td>${esc(S.proveedores[c.proveedorId]?.nombre||'—')}</td><td>${PRODCP(c)}</td>${chNH()?`<td class="n">${c.huevos||''}</td>`:chCfg()||S.config.pesajeSinAves?'':`<td class="n">${c.aves||''}</td>`}<td class="n">${c.jabas||''}</td><td class="n">${KG(c.kg)}</td><td class="n">${num(c.precio).toFixed(2)}</td><td class="n">${S$(c.importe)}</td><td>${esc(c.ref||'')}</td><td style="white-space:nowrap"><button class="sm ghost" data-edit="compras:${c.id}">Editar</button> <button class="dan sm" data-del="compras:${c.id}">Anular</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aún no registras compras.</div>';
     const kp=$('#pv-kx-p',el);
     if(provSel&&S.proveedores[provSel]){kp.hidden=false;$('#pv-kx-t',el).textContent='Kardex · '+S.proveedores[provSel].nombre;$('#pv-kx',el).innerHTML=`<div class="pk-wrap">${provKxHTML(provSel,pvR.desde,pvR.hasta,{edit:true})}</div>`}else kp.hidden=true;
@@ -2486,64 +2527,68 @@ V.proveedores={
 
 /* ---- GASTOS ---- */
 let gMes=today().slice(0,7), gDia=today();
+/* con S.config.pavo los gastos van por producto: los de pavo llevan linea 'pavo' y su lista de fijos es gastosFijosPavo */
+const gfK=()=>pavoOn()&&gasL==='pavo'?'gastosFijosPavo':'gastosFijos',gfDe=()=>S.config[gfK()]||[],gasLn=()=>pavoOn()&&gasL==='pavo'?{linea:'pavo'}:{},enG=g=>!pavoOn()||linD(g)===gasL;
 V.gastos={
   mount(el){
-    el.innerHTML=headHTML('Gastos','Combustible, jornales, peajes y todo lo que sale de caja.')+
+    el.innerHTML=headHTML('Gastos','Combustible, jornales, peajes y todo lo que sale de caja.')+(pavoOn()?`<div class="cta-l" id="g-ln" role="group" aria-label="Producto">${[['pollo','Pollo'],['pavo','Pavo']].map(([k,t])=>`<button type="button" data-ln="${k}" class="${k===gasL?'on':''}" aria-pressed="${k===gasL}"><span>${t}</span><b></b></button>`).join('')}</div>`:'')+
     `<div class="grid g2">
-      <form class="panel" id="g-form" autocomplete="off"><h2>Registrar gasto</h2>
+      <form class="panel" id="g-form" autocomplete="off"><h2>Registrar gasto${pavoOn()?' de '+gasL:''}</h2>
         <div class="row"><label class="f">Categoría<select name="cat" id="g-cat">${CAT_GASTO.map(c=>`<option>${c}</option>`).join('')}</select></label><label class="f">Fecha<input type="date" name="fecha" id="g-fecha"></label></div>
         <div class="row"><label class="f" style="flex:2 1 200px">Descripción<input name="desc" id="g-desc" placeholder="Ej. petróleo camión ABC-123"></label><label class="f">Monto S/<input class="num" name="monto" id="g-monto" inputmode="decimal" required></label></div>
         <div><button class="pri" type="submit">Registrar gasto</button></div></form>
       <div class="panel gf-panel" id="g-fijos" hidden><div class="panel-h"><h2 id="gf-t">Gastos fijos del día</h2><button type="button" class="sm ghost" id="gf-edit">Editar lista</button></div>
         <div id="gf-body"></div></div>
-      <div class="panel"><div class="panel-h"><h2>Por categoría</h2><label class="f" style="flex:0 0 170px">Mes<input type="month" id="g-mes"></label></div><div id="g-cats"></div></div>
+      <div class="panel"><div class="panel-h"><h2>${pavoOn()?'Gastos de '+gasL+' por categoría':'Por categoría'}</h2><label class="f" style="flex:0 0 170px">Mes<input type="month" id="g-mes"></label></div><div id="g-cats"></div></div>
     </div>
     <div class="panel"><div class="panel-h"><h2 id="g-dt">Detalle del día</h2><div class="row"><div class="seg"><button type="button" id="g-prev" aria-label="Día anterior">◀</button><button type="button" id="g-hoy">Hoy</button><button type="button" id="g-next" aria-label="Día siguiente">▶</button></div><label class="f" style="flex:0 1 170px">Día<input type="date" id="g-dia"></label></div></div><div id="g-list"></div></div>`;
+    if($('#g-ln',el))$('#g-ln',el).onclick=e=>{const b=e.target.closest('[data-ln]');if(!b||b.dataset.ln===gasL)return;gasL=b.dataset.ln;go('gastos')};
     {const di=$('#g-dia',el);di.value=gDia;const set=v=>{gDia=v||today();di.value=gDia;this.refresh(el)};
      di.onchange=e=>set(e.target.value);$('#g-prev',el).onclick=()=>set(addDays(gDia,-1));$('#g-next',el).onclick=()=>set(addDays(gDia,1));$('#g-hoy',el).onclick=()=>set(today())}
     const f=$('#g-form',el);f.fecha.value=WD;$('#g-mes',el).value=gMes;
     $('#g-mes',el).onchange=e=>{gMes=e.target.value||today().slice(0,7);this.refresh(el)};
     f.onsubmit=async e=>{e.preventDefault();const m=r2(num(f.monto.value));if(m<=0){toast('Escribe el monto');return}
-      if(await put('gastos',uid(),{categoria:f.cat.value,descripcion:f.desc.value.trim(),monto:m,fecha:f.fecha.value||today(),ts:Date.now()})){toast('Gasto registrado');gDia=f.fecha.value||today();$('#g-dia',el).value=gDia;f.desc.value='';f.monto.value=''}};
+      if(await put('gastos',uid(),{categoria:f.cat.value,descripcion:f.desc.value.trim(),monto:m,fecha:f.fecha.value||today(),...gasLn(),ts:Date.now()})){toast('Gasto registrado');gDia=f.fecha.value||today();$('#g-dia',el).value=gDia;f.desc.value='';f.monto.value=''}};
     bindDel(el);
     /* gastos fijos: lista por negocio; se registran uno por uno o todos con un clic */
     let gfEdit=false,gfTmp=[];
     const gfBody=$('#gf-body',el);
-    this.renderFijos=()=>{const L=S.config.gastosFijos||[];const pnl=$('#g-fijos',el);pnl.hidden=false;$('#gf-edit',el).textContent=L.length?'Editar lista':'Crear lista';$('#gf-edit',el).hidden=gfEdit;
-      $('#gf-t',el).textContent='Gastos fijos · '+(gDia===today()?'hoy':fdate(gDia));
+    this.renderFijos=()=>{const L=gfDe();const pnl=$('#g-fijos',el);pnl.hidden=false;$('#gf-edit',el).textContent=L.length?'Editar lista':'Crear lista';$('#gf-edit',el).hidden=gfEdit;
+      $('#gf-t',el).textContent='Gastos fijos '+(pavoOn()?'de '+gasL+' ':'')+'· '+(gDia===today()?'hoy':fdate(gDia));
       if(gfEdit){gfBody.innerHTML=`<div class="stack" style="gap:6px">${gfTmp.map((g,i)=>`<div class="row" style="gap:6px;flex-wrap:nowrap"><input id="gfn${i}" data-gi="${i}" data-gk="nombre" value="${esc(g.nombre)}" placeholder="Concepto" aria-label="Concepto ${i+1}"><input class="num" id="gfm${i}" data-gi="${i}" data-gk="monto" value="${g.monto||''}" inputmode="decimal" placeholder="0.00" style="max-width:110px" aria-label="Monto ${i+1}"><button type="button" class="dan sm" data-gr="${i}" aria-label="Quitar">✕</button></div>`).join('')}
         <div class="row"><button type="button" class="sm" id="gf-add">+ Agregar concepto</button></div><div class="row"><button type="button" class="pri" id="gf-save">Guardar lista</button><button type="button" id="gf-cancel">Cancelar</button></div></div>`;return}
       if(!L.length){gfBody.innerHTML='<p class="hint" style="margin:0">Aún no tienes gastos fijos. Toca <b>Crear lista</b> y agrega los conceptos que pagas siempre (personal, combustible, gas, alquiler del local…) con su monto. Después los registras cada día con un clic.</p>';return}
-      const gd=list('gastos').filter(g=>g.fecha===gDia&&g.fijo);const hecho=n=>gd.some(g=>g.categoria===n);
+      const gd=list('gastos').filter(g=>g.fecha===gDia&&g.fijo&&enG(g));const hecho=n=>gd.some(g=>g.categoria===n);
       const tot=L.reduce((a,g)=>a+num(g.monto),0),falt=L.filter(g=>!hecho(g.nombre));
       gfBody.innerHTML=`<div class="tbl-wrap"><table><tbody>${L.map(g=>`<tr><td>${esc(g.nombre)}</td><td class="n">${S$(g.monto)}</td><td style="width:1%;white-space:nowrap">${hecho(g.nombre)?`<span class="pill p-ok">Registrado</span> <button type="button" class="xs" data-gfundo="${esc(g.nombre)}" title="Anular el registro de este día">Anular</button>`:`<button type="button" class="sm" data-gfone="${esc(g.nombre)}">Registrar</button>`}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total del día</td><td class="n">${S$(tot)}</td><td></td></tr></tfoot></table></div>
         <div>${falt.length?`<button type="button" class="pri" id="gf-reg">Registrar ${falt.length===L.length?'los gastos fijos':'los '+falt.length+' pendientes'} del ${fdate(gDia)} · ${S$(falt.reduce((a,g)=>a+num(g.monto),0))}</button>`:`<span class="hint">Los gastos fijos del ${fdate(gDia)} ya están registrados.</span>`}</div>`};
-    $('#gf-edit',el).onclick=()=>{gfEdit=true;gfTmp=(S.config.gastosFijos||[]).map(g=>({...g}));if(!gfTmp.length)gfTmp.push({nombre:'',monto:''});this.renderFijos()};
+    $('#gf-edit',el).onclick=()=>{gfEdit=true;gfTmp=gfDe().map(g=>({...g}));if(!gfTmp.length)gfTmp.push({nombre:'',monto:''});this.renderFijos()};
     gfBody.addEventListener('input',e=>{const i=e.target.dataset.gi;if(i===undefined)return;gfTmp[+i][e.target.dataset.gk]=e.target.value});
     gfBody.addEventListener('click',async e=>{
       const r=e.target.closest('[data-gr]');if(r){gfTmp.splice(+r.dataset.gr,1);this.renderFijos();return}
       if(e.target.closest('#gf-add')){gfTmp.push({nombre:'',monto:''});this.renderFijos();$('#gfn'+(gfTmp.length-1)).focus();return}
       if(e.target.closest('#gf-cancel')){gfEdit=false;this.renderFijos();return}
       if(e.target.closest('#gf-save')){const L=gfTmp.map(g=>({nombre:String(g.nombre).trim(),monto:r2(num(g.monto))})).filter(g=>g.nombre&&g.monto>0);
-        S.config={...S.config,gastosFijos:L};try{if(db)await db.collection(NP('ajustes')).doc('general').set({...S.config})}catch(err){toast(errMsg(err));return}
+        S.config={...S.config,[gfK()]:L};try{if(db)await db.collection(NP('ajustes')).doc('general').set({...S.config})}catch(err){toast(errMsg(err));return}
         gfEdit=false;this.renderFijos();toast('Lista de gastos fijos guardada');return}
-      const u=e.target.closest('[data-gfundo]');if(u){const x=list('gastos').find(x=>x.fecha===gDia&&x.fijo&&x.categoria===u.dataset.gfundo);if(x&&await confirmar('¿Anular '+x.categoria+' del '+fdate(gDia)+'?','Se borra el gasto registrado de este día. La lista de gastos fijos no cambia.','Anular')){await del('gastos',x.id);toast(x.categoria+' anulado');this.renderFijos()}return}
-      const o=e.target.closest('[data-gfone]');if(o){const g=(S.config.gastosFijos||[]).find(x=>x.nombre===o.dataset.gfone);if(!g)return;o.disabled=true;
-        if(list('gastos').some(x=>x.fecha===gDia&&x.fijo&&x.categoria===g.nombre)){this.renderFijos();return}
-        if(await put('gastos',uid(),{categoria:g.nombre,descripcion:'Gasto fijo',monto:r2(num(g.monto)),fecha:gDia,fijo:true,ts:Date.now()}))toast(`${g.nombre} registrado: ${S$(g.monto)}`);this.renderFijos();return}
-      if(e.target.closest('#gf-reg')){const b=e.target.closest('#gf-reg');b.disabled=true;const gd=list('gastos').filter(g=>g.fecha===gDia&&g.fijo);let n=0;
-        for(const g of (S.config.gastosFijos||[])){if(gd.some(x=>x.categoria===g.nombre))continue;if(await put('gastos',uid(),{categoria:g.nombre,descripcion:'Gasto fijo',monto:r2(num(g.monto)),fecha:gDia,fijo:true,ts:Date.now()+n}))n++}
+      const u=e.target.closest('[data-gfundo]');if(u){const x=list('gastos').find(x=>x.fecha===gDia&&x.fijo&&enG(x)&&x.categoria===u.dataset.gfundo);if(x&&await confirmar('¿Anular '+x.categoria+' del '+fdate(gDia)+'?','Se borra el gasto registrado de este día. La lista de gastos fijos no cambia.','Anular')){await del('gastos',x.id);toast(x.categoria+' anulado');this.renderFijos()}return}
+      const o=e.target.closest('[data-gfone]');if(o){const g=gfDe().find(x=>x.nombre===o.dataset.gfone);if(!g)return;o.disabled=true;
+        if(list('gastos').some(x=>x.fecha===gDia&&x.fijo&&enG(x)&&x.categoria===g.nombre)){this.renderFijos();return}
+        if(await put('gastos',uid(),{categoria:g.nombre,descripcion:'Gasto fijo',monto:r2(num(g.monto)),fecha:gDia,fijo:true,...gasLn(),ts:Date.now()}))toast(`${g.nombre} registrado: ${S$(g.monto)}`);this.renderFijos();return}
+      if(e.target.closest('#gf-reg')){const b=e.target.closest('#gf-reg');b.disabled=true;const gd=list('gastos').filter(g=>g.fecha===gDia&&g.fijo&&enG(g));let n=0;
+        for(const g of gfDe()){if(gd.some(x=>x.categoria===g.nombre))continue;if(await put('gastos',uid(),{categoria:g.nombre,descripcion:'Gasto fijo',monto:r2(num(g.monto)),fecha:gDia,fijo:true,...gasLn(),ts:Date.now()+n}))n++}
         toast(n?`${n} gastos fijos registrados el ${fdate(gDia)}`:'No había gastos fijos pendientes');this.renderFijos()}
     });
   },
   refresh(el){
     if(this.renderFijos&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#gf-body')))this.renderFijos();
-    const gs=list('gastos').filter(g=>g.fecha.startsWith(gMes)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.ts||0)-(a.ts||0));
+    $$('#g-ln [data-ln]',el).forEach(b=>{$('b',b).textContent=S$(list('gastos').filter(g=>g.fecha===gDia&&linD(g)===b.dataset.ln).reduce((a,g)=>a+num(g.monto),0))});
+    const gs=list('gastos').filter(g=>g.fecha.startsWith(gMes)&&enG(g)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.ts||0)-(a.ts||0));
     const tot=gs.reduce((a,g)=>a+num(g.monto),0); const by={};gs.forEach(g=>by[g.categoria]=(by[g.categoria]||0)+num(g.monto));
     const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
     $('#g-cats',el).innerHTML=cats.length?`<div class="stack" style="gap:10px">${cats.map(([c,v])=>`<div><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(c)}</span><span class="mono">${S$(v)}</span></div><div style="height:6px;background:var(--surface-2);border-radius:3px;margin-top:4px"><div style="height:6px;border-radius:3px;background:var(--accent);width:${(v/tot*100).toFixed(1)}%"></div></div></div>`).join('')}<div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid var(--line);padding-top:8px"><span>Total del mes</span><span class="mono">${S$(tot)}</span></div></div>`:'<div class="empty">Sin gastos en este mes.</div>';
-    const gd=list('gastos').filter(g=>g.fecha===gDia).sort((a,b)=>(b.ts||0)-(a.ts||0));
-    $('#g-dt',el).textContent=gDia===today()?'Detalle del día · hoy':'Detalle del día · '+fechaLarga(gDia);
+    const gd=list('gastos').filter(g=>g.fecha===gDia&&enG(g)).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    $('#g-dt',el).textContent=(pavoOn()?'Gastos de '+gasL+' · ':'Detalle del día · ')+(gDia===today()?'hoy':fechaLarga(gDia));
     $('#g-list',el).innerHTML=gd.length?`<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th class="n">Monto</th><th></th></tr></thead><tbody>${gd.map(g=>`<tr><td class="mono">${fdate(g.fecha)}</td><td>${esc(g.categoria)}${ej(g)}</td><td>${esc(g.descripcion)}</td><td class="n">${S$(g.monto)}</td><td><button class="dan sm" data-del="gastos:${g.id}">Anular</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Total del día</td><td class="n">${S$(gd.reduce((a,g)=>a+num(g.monto),0))}</td><td></td></tr></tfoot></table></div>`:`<div class="empty">No hay gastos registrados el ${fdate(gDia)}.</div>`;
   }
 };
@@ -2651,7 +2696,7 @@ V.precios={
   cli(el,force){
     const box=$('#pr-cli',el); const ae=document.activeElement;if(!force&&ae&&ae.tagName==='INPUT'&&box.contains(ae))return;
     const base=precioVigente(prFecha)[prProd]; const q=prQ.toLowerCase();
-    const cs=list('clientes').filter(c=>(S.config.clientesTodos||!c.tipo||c.tipo===(esTH(prProd)?'huevo':prProd))&&(!q||c.nombre.toLowerCase().includes(q))).sort(sortName); const F=prFecha;
+    const cs=list('clientes').filter(c=>(S.config.clientesTodos||prProd==='pavo'||!c.tipo||c.tipo===(esTH(prProd)?'huevo':prProd))&&(!q||c.nombre.toLowerCase().includes(q))).sort(sortName); const F=prFecha;
     if(!base){box.innerHTML=cs.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th style="text-align:center">Precio S/ por kg</th></tr></thead><tbody>${cs.map(c=>{const u=ultimoPrecio(c.id,prProd,F);
       return `<tr><td><b>${esc(c.nombre)}</b></td><td><div class="cp-ctrl"><button type="button" class="sm down" data-cm="-1" data-cid="${c.id}" ${u?'':'disabled'}>−1</button><button type="button" class="sm down" data-cm="-0.5" data-cid="${c.id}" ${u?'':'disabled'}>−½</button><input class="num" data-cp="${c.id}" id="cp-${c.id}" inputmode="decimal" value="${u?u.toFixed(2):''}" placeholder="Sin precio" aria-label="Precio de ${esc(c.nombre)}"><button type="button" class="sm up" data-cm="0.5" data-cid="${c.id}" ${u?'':'disabled'}>+½</button><button type="button" class="sm up" data-cm="1" data-cid="${c.id}" ${u?'':'disabled'}>+1</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No hay clientes que coincidan.</div>';return}
     box.innerHTML=cs.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th class="n">Diferencial</th><th style="text-align:center">Precio S/ por kg</th><th></th></tr></thead><tbody>${cs.map(c=>{const df=difCli(c,prProd,F),pr=r2(base+df);
@@ -2686,7 +2731,7 @@ V.reportes={
       <label class="f" style="flex:0 1 160px">Desde<input type="date" id="rp-d"></label><label class="f" style="flex:0 1 160px">Hasta<input type="date" id="rp-h"></label><button class="sm" id="rp-csv">Descargar despachos CSV</button></div></div>
     <div class="kpis" id="rp-k"></div>
     <div class="panel"><div class="panel-h"><h2>Ventas y cobranza por día</h2><div class="legend"><span><i style="background:var(--accent)"></i>Vendido</span><span><i style="background:var(--haber)"></i>Cobrado</span></div></div><div class="chart" id="rp-chart"></div></div>
-    <div class="panel" id="rp-gv-p"><div class="panel-h"><h2>Ganancia en vivo</h2><span class="hint">Suma de la ganancia diaria del pollo vivo: (precio del cliente − costo puesto en local) × kg netos</span></div><div id="rp-gv"></div></div>
+    ${pavoOn()?`<div class="panel" id="rp-gp"><div class="panel-h"><h2>Ganancia por producto</h2><button type="button" class="sm" id="rp-gp-pdf">Imprimir / PDF</button></div><div class="cta-l" id="rp-gp-ln" style="margin:0" role="group" aria-label="Producto"></div><div id="rp-gp-b"></div></div>`:''}<div class="panel" id="rp-gv-p"><div class="panel-h"><h2>Ganancia en vivo</h2><span class="hint">Suma de la ganancia diaria del pollo vivo: (precio del cliente − costo puesto en local) × kg netos</span></div><div id="rp-gv"></div></div>
     <div class="grid g2" hidden style="display:none">
       <div class="panel"><h2>Ventas por cliente</h2><div id="rp-cli"></div></div>
       <div class="panel"><h2>Por producto y merma</h2><div id="rp-prod"></div></div>
@@ -2701,6 +2746,7 @@ V.reportes={
     $('#rp-h',el).onchange=e=>{rp.hasta=e.target.value||rp.hasta;rp.preset='';sync();this.refresh(el)};
     $('#rp-csv',el).onclick=()=>{const ds=list('despachos').filter(d=>inRange(d.fecha,rp.desde,rp.hasta)).sort((a,b)=>a.fecha.localeCompare(b.fecha)||(a.ts||0)-(b.ts||0));
       descargar(`despachos-${rp.desde}-a-${rp.hasta}.csv`,csv([['Fecha','Hora','Cliente','Producto','Envases','Aves','Bruto kg','Tara kg','Neto kg','Precio','Importe','Nota'],...ds.map(d=>[d.fecha,d.hora||'',S.clientes[d.clienteId]?.nombre||'',PRODN(d),d.envases,d.aves||'',d.bruto,d.tara,d.neto,d.precio,d.importe,d.nota||''])]))};
+    if($('#rp-gp',el)){$('#rp-gp-ln',el).onclick=e=>{const b=e.target.closest('[data-ln]');if(b){ganL=b.dataset.ln;this.refresh(el)}};$('#rp-gp-pdf',el).onclick=()=>ganPDF(ganL,rp.desde,rp.hasta)}
     $('#vc-xls',el).onclick=()=>vcExcel(...vcP()); $('#vc-pdf',el).onclick=()=>vcPDF(...vcP());
     $('#vc-d',el).onchange=e=>{const[,b]=vcP();vcR={desde:e.target.value||vcP()[0],hasta:b};if(vcR.desde>vcR.hasta)vcR.hasta=vcR.desde;this.refresh(el)};
     $('#vc-h',el).onchange=e=>{const[a]=vcP();vcR={desde:a,hasta:e.target.value||vcP()[1]};if(vcR.desde>vcR.hasta)vcR.desde=vcR.hasta;this.refresh(el)};
@@ -2713,6 +2759,9 @@ V.reportes={
     const kgV=ds.reduce((a,d)=>a+num(d.neto),0); const res=ven-com-gas;
     $('#rp-k',el).innerHTML=[['Ventas',S$(ven),`${KG(kgV)} kg · ${ds.length} despachos`],['Cobrado',S$(cob),ven?`${(cob/ven*100).toFixed(0)}% de lo vendido`:'—','haber'],['Venta − cobranza',(ven-cob<0?'− ':'')+S$(Math.abs(ven-cob)),ven-cob>0.004?'Quedó por cobrar del periodo':ven-cob<-0.004?'Cobraste más de lo vendido (deuda anterior)':'Todo cobrado',ven-cob>0.004?'debe':'haber'],['Compras',S$(com),`${KG(cs.reduce((a,c)=>a+num(c.kg),0))} kg comprados`],['Gastos',S$(gas),`${gs.length} registros`],['Resultado',S$(res),'Ventas − compras − gastos',res<0?'debe':'haber']]
       .map(([n,v,s,c])=>`<div class="kpi"><h3>${n}</h3><div class="v ${c||''}">${v}</div><div class="n">${s}</div></div>`).join('');
+    if($('#rp-gp',el)){const sg=v=>(v<0?'− ':'')+S$(Math.abs(v)),cl=v=>v<0?'debe':'haber',DD={pollo:ganPeriodo('pollo',desde,hasta),pavo:ganPeriodo('pavo',desde,hasta)},{rows,t}=DD[ganL],sob=ganL==='pollo'&&!S.config.sinSobrante;
+      $('#rp-gp-ln',el).innerHTML=[['pollo','Pollo'],['pavo','Pavo']].map(([k,n])=>`<button type="button" data-ln="${k}" class="${k===ganL?'on':''}" aria-pressed="${k===ganL}"><span>${n}</span><b class="${cl(DD[k].t.g)}">${sg(DD[k].t.g)}</b></button>`).join('');
+      $('#rp-gp-b',el).innerHTML=!rows.length?`<div class="empty">Sin ventas, compras ni gastos de ${ganL} en este periodo.</div>`:`<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th class="n">Kg comprados</th><th class="n">Kg vendidos</th><th class="n">Venta</th><th class="n">Compra</th>${sob?'<th class="n">Sobrante</th>':''}<th class="n">Gastos</th><th class="n">Ganancia</th></tr></thead><tbody>${rows.map(x=>`<tr><td class="mono">${fdate(x.f)}</td><td class="n">${KG(x.kgc)}</td><td class="n">${KG(x.kgv)}</td><td class="n">${S$(x.venta)}</td><td class="n">${S$(x.compra)}</td>${sob?`<td class="n">${sg(x.sob)}</td>`:''}<td class="n">${S$(x.gastos)}</td><td class="n ${cl(x.g)}"><b>${sg(x.g)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${KG(t.kgc)}</td><td class="n">${KG(t.kgv)}</td><td class="n">${S$(t.venta)}</td><td class="n">${S$(t.compra)}</td>${sob?`<td class="n">${sg(t.sob)}</td>`:''}<td class="n">${S$(t.gastos)}</td><td class="n ${cl(t.g)}">${sg(t.g)}</td></tr></tfoot></table></div><p class="hint" style="margin:6px 0 0">Ganancia = venta − compra${sob?' + sobrante':''} − gastos de ${ganL}.${sob?' Sobrante = lo que quedó para mañana menos lo que vino de ayer.':' El pavo comprado que aún no se vende cuenta como compra del día en que entró.'}</p>`}
     {const gp=$('#rp-gv-p',el);gp.hidden=!prodsNeg().includes('vivo');
      if(!gp.hidden){const dv=ds.filter(d=>d.producto==='vivo'),fechas=[...new Set(dv.map(d=>d.fecha))].sort();
       const filas=fechas.map(f=>{const C=costoLocal(f),x=dv.filter(d=>d.fecha===f),kg=x.reduce((a,d)=>a+num(d.neto),0),venta=x.reduce((a,d)=>a+num(d.importe),0);
@@ -2745,6 +2794,30 @@ V.reportes={
       <p class="hint" style="margin:6px 0 0">Diferencia = ventas − cobranza (negativo = cobró deuda anterior). Saldo al final = saldo al inicio + diferencia. Toca un cliente para ver su kardex.</p>`:'<div class="empty">Sin clientes con movimientos ni saldo en este periodo.</div>';
   }
 };
+/* S.config.pavo: ganancia por día de un producto ('pollo' | 'pavo') en un periodo; sale de la misma cuenta que Inicio */
+function ganPeriodo(L,desde,hasta){
+  const F=new Set();['despachos','compras','gastos'].forEach(k=>list(k).forEach(x=>{if(inRange(x.fecha,desde,hasta)&&linD(x)===L)F.add(x.fecha)}));
+  const rows=[...F].sort().map(f=>{const G=gananciaSimpleDatos(f),q=L==='pavo'?G.pavo:G;return {f,kgc:q.kgc,kgv:q.kgv,venta:q.venta,compra:q.compra,sob:L==='pavo'?0:r2(G.hoy.val-G.ayer.val),gastos:q.gastos,g:r2(q.g)}});
+  const t={};['kgc','kgv','venta','compra','sob','gastos','g'].forEach(k=>t[k]=r2(rows.reduce((a,x)=>a+x[k],0)));return {rows,t}}
+async function ganPDF(L,desde,hasta){
+  const {rows,t}=ganPeriodo(L,desde,hasta);if(!rows.length){toast('No hay datos de '+L+' en este periodo');return}
+  const fin=trabajando('Armando el PDF…');
+  try{await cargarLib(LIB_PDF);await cargarLib(LIB_AT);const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});
+    const n2=v=>(v<-0.004?'-':'')+Math.abs(v).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}),sob=L==='pollo'&&!S.config.sinSobrante,R={halign:'right'};
+    pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.setTextColor(17,24,39);pdf.text('Ganancia de '+L,14,16);
+    pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(100,110,120);pdf.text(`${S.config.negocio||''}  ·  ${fdate(desde)} al ${fdate(hasta)}  ·  generado ${fdate(today())} ${hora()}`,14,22);
+    const fila=x=>[n2(x.kgc),n2(x.kgv),n2(x.venta),n2(x.compra),...(sob?[n2(x.sob)]:[]),n2(x.gastos),n2(x.g)],u=sob?7:6;
+    pdf.autoTable({startY:27,margin:{left:14,right:14},head:[['Fecha','Kg comprados','Kg vendidos','Venta S/','Compra S/',...(sob?['Sobrante S/']:[]),'Gastos S/','Ganancia S/']],body:rows.map(x=>[fdate(x.f),...fila(x)]),foot:[['TOTAL',...fila(t)]],showFoot:'lastPage',
+      styles:{fontSize:8.5,cellPadding:2,lineColor:[226,230,234],lineWidth:0.1},headStyles:{fillColor:[31,41,55],textColor:255,fontSize:7.5},footStyles:{fillColor:[243,244,246],textColor:[17,24,39],fontStyle:'bold'},alternateRowStyles:{fillColor:[249,250,251]},
+      columnStyles:Object.fromEntries(Array.from({length:u},(_,i)=>[i+1,R])),
+      didParseCell:d=>{if(d.column.index>0)d.cell.styles.halign='right';if(d.column.index===u&&d.section!=='head'){const x=d.section==='foot'?t:rows[d.row.index];if(x)d.cell.styles.textColor=x.g<0?[180,35,24]:[21,128,61];d.cell.styles.fontStyle='bold'}}});
+    let y=pdf.lastAutoTable.finalY+10;
+    const gs=list('gastos').filter(g=>inRange(g.fecha,desde,hasta)&&linD(g)===L),by={};gs.forEach(g=>by[g.categoria||'Otros']=(by[g.categoria||'Otros']||0)+num(g.monto));
+    if(gs.length)pdf.autoTable({startY:y,margin:{left:14,right:14},head:[['Gastos de '+L+' por categoría','Monto S/']],body:Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,n2(v)]),foot:[['TOTAL',n2(t.gastos)]],showFoot:'lastPage',
+      styles:{fontSize:8.5,cellPadding:2,lineColor:[226,230,234],lineWidth:0.1},headStyles:{fillColor:[31,41,55],textColor:255,fontSize:7.5},footStyles:{fillColor:[243,244,246],textColor:[17,24,39],fontStyle:'bold'},columnStyles:{1:R},didParseCell:d=>{if(d.column.index===1)d.cell.styles.halign='right'}});
+    const out=pdf.output('blob');fin();await descargar2(`ganancia-${L}-${(S.config.negocio||'negocio').replace(/[^\w]+/g,'-')}-${desde}-a-${hasta}.pdf`,out);
+  }catch(_){fin();toast('No se pudo crear el PDF. Revisa tu conexión e inténtalo otra vez.')}
+}
 /* ventas vs cobranza por cliente en un periodo (periodo propio; si no se elige, usa el de Reportes) */
 let vcR=null; const vcP=()=>vcR?[vcR.desde,vcR.hasta]:[rp.desde,rp.hasta];
 function vcDatos(desde,hasta){
@@ -2949,21 +3022,22 @@ async function descargarRespaldo(id){
     const cli={},pro={}; d.clientes.forEach(c=>cli[c.id]=c); d.proveedores.forEach(p=>pro[p.id]=p);
     const sh=(nombre,filas)=>{const ws=X.utils.json_to_sheet(filas.length?filas:[{'(sin datos)':''}]);const ks=Object.keys(filas[0]||{'(sin datos)':''});ws['!cols']=ks.map(k=>({wch:Math.min(40,Math.max(10,k.length+2,...filas.slice(0,200).map(f=>String(f[k]??'').length+1)))}));X.utils.book_append_sheet(wb,ws,nombre)};
     const byF=(a,b)=>(a.fecha||'').localeCompare(b.fecha||'')||(a.ts||0)-(b.ts||0);
-    const prodN=x=>x.producto==='huevo'?hvN(x):x.producto==='gallina'?'Gallina':x.producto==='beneficiado'&&S.config.nombreBenef?S.config.nombreBenef:x.producto==='beneficiado'?(x.sub==='merma'?'Beneficiado + merma':'Beneficiado limpio'):'Pollo vivo';
+    const prodN=x=>x.producto==='pavo'?'Pavo':x.producto==='huevo'?hvN(x):x.producto==='gallina'?'Gallina':x.producto==='beneficiado'&&S.config.nombreBenef?S.config.nombreBenef:x.producto==='beneficiado'?(x.sub==='merma'?'Beneficiado + merma':'Beneficiado limpio'):'Pollo vivo';
+    const conPv=[d.despachos,d.pagos,d.proveedores,d.gastos].some(a=>a.some(x=>linD(x)==='pavo'));
     const saldoC=d.clientes.map(c=>{const ds=d.despachos.filter(x=>x.clienteId===c.id),ps=d.pagos.filter(x=>x.clienteId===c.id);const v=ds.reduce((a,x)=>a+num(x.importe),0),pg=ps.reduce((a,x)=>a+num(x.monto),0);
-      return {'Cliente':c.nombre,'Tipo':PRODC[c.tipo||'vivo']||'Pollo vivo','Saldo inicial':r2(num(c.saldoInicial)),'Fecha saldo inicial':c.fechaSaldo||'','Total despachado':r2(v),'Total pagado':r2(pg),'Saldo actual':r2(num(c.saldoInicial)+v-pg)}}).sort((a,b)=>a.Cliente.localeCompare(b.Cliente,'es'));
+      return {'Cliente':c.nombre,'Tipo':PRODC[c.tipo||'vivo']||'Pollo vivo','Saldo inicial':r2(num(c.saldoInicial)),'Fecha saldo inicial':c.fechaSaldo||'','Total despachado':r2(v),'Total pagado':r2(pg),'Saldo actual':r2(num(c.saldoInicial)+v-pg),...(conPv?{'De ese saldo, pavo':r2(ds.filter(x=>linD(x)==='pavo').reduce((a,x)=>a+num(x.importe),0)-ps.filter(x=>linD(x)==='pavo').reduce((a,x)=>a+num(x.monto),0))}:{})}}).sort((a,b)=>a.Cliente.localeCompare(b.Cliente,'es'));
     const saldoP=d.proveedores.map(p=>{const cs=d.compras.filter(x=>x.proveedorId===p.id),ps=d.pagosprov.filter(x=>x.proveedorId===p.id);const c=cs.reduce((a,x)=>a+num(x.importe),0),pg=ps.reduce((a,x)=>a+num(x.monto),0),sal=r2(num(p.saldoInicial)+c-pg);
-      return {'Proveedor':p.nombre,'Saldo inicial':r2(num(p.saldoInicial)),'Total comprado':r2(c),'Total pagado':r2(pg),'Saldo (+ le debes / − a tu favor)':sal}});
+      return {'Proveedor':p.nombre,...(conPv?{'Producto':linD(p)==='pavo'?'Pavo':'Pollo'}:{}),'Saldo inicial':r2(num(p.saldoInicial)),'Total comprado':r2(c),'Total pagado':r2(pg),'Saldo (+ le debes / − a tu favor)':sal}});
     sh('Resumen',[{'Dato':'Negocio','Valor':n.negocio||''},{'Dato':'Dueño','Valor':n.nombre||''},{'Dato':'Fecha del respaldo','Valor':today()+' '+hora()},
       ...[['Clientes','clientes'],['Despachos','despachos'],['Pagos de clientes','pagos'],['Proveedores','proveedores'],['Compras','compras'],['Pagos a proveedores','pagosprov'],['Gastos','gastos'],['Días con precio','precios']].map(([t,k])=>({'Dato':t,'Valor':d[k].length}))]);
     sh('Saldos clientes',saldoC); sh('Saldos proveedores',saldoP);
     sh('Despachos',d.despachos.sort(byF).map(x=>({'Fecha':x.fecha,'Hora':x.hora||'','Cliente':cli[x.clienteId]?.nombre||'','Producto':prodN(x),'Jabas/bandejas':num(x.envases),'Pollos':num(x.aves)||'',...(!sinHv&&d.despachos.some(q=>num(q.nHuevos))?{'N° de huevos':num(x.nHuevos)||''}:{}),'Pesadas (kg)':(x.pesadas||[]).map(p=>num(p.bruto)).join(' + '),'Peso bruto':num(x.bruto),'Tara':num(x.tara),'Devolución':num(x.dev),'Merma':num(x.merma),'Neto':num(x.neto),'Precio':num(x.precio),'Importe':num(x.importe),'Nota':x.nota||''})));
-    sh('Pagos clientes',d.pagos.sort(byF).map(x=>({'Fecha':x.fecha,'Cliente':cli[x.clienteId]?.nombre||'','Medio':x.medio||'','N° operación':x.ref||'','Monto':num(x.monto)})));
+    sh('Pagos clientes',d.pagos.sort(byF).map(x=>({'Fecha':x.fecha,'Cliente':cli[x.clienteId]?.nombre||'',...(conPv?{'Cuenta':linD(x)==='pavo'?'Pavo':'Pollo'}:{}),'Medio':x.medio||'','N° operación':x.ref||'','Monto':num(x.monto)})));
     if(d.depositos.length)sh('Depósitos de efectivo',d.depositos.sort(byF).map(x=>({'Fecha':x.fecha,'Medio':x.medio||'','N° operación':x.ref||'','Monto':num(x.monto),'Registrado por':x.por||''})));
     sh('Compras',d.compras.sort(byF).map(x=>({'Fecha':x.fecha,'Proveedor':pro[x.proveedorId]?.nombre||'','Producto':prodN(x),'Aves':num(x.aves)||'',...(!sinHv&&d.compras.some(c=>num(c.huevos))?{'Huevos':num(x.huevos)||''}:{}),'Jabas':num(x.jabas)||'','Peso bruto':num(x.bruto)||'','Tara':num(x.tara)||'','Merma':num(x.merma)||'','Devolución':num(x.dev)||'','Neto kg':num(x.kg),'Precio':num(x.precio),'Importe':num(x.importe),'Guía / nota':x.ref||''})));
     sh('Pagos proveedores',d.pagosprov.sort(byF).map(x=>({'Fecha':x.fecha,'Proveedor':pro[x.proveedorId]?.nombre||'','Medio':x.medio||'','N° operación':x.ref||'','Monto':num(x.monto)})));
-    sh('Gastos',d.gastos.sort(byF).map(x=>({'Fecha':x.fecha,'Categoría':x.categoria||'','Descripción':x.descripcion||'','Monto':num(x.monto)})));
-    sh('Precios del día',d.precios.sort((a,b)=>a.id.localeCompare(b.id)).map(x=>({'Fecha':x.id,'Pollo vivo':num(x.vivo),'Beneficiado':num(x.beneficiado),'Gallina':num(x.gallina),...(d.precios.some(q=>num(q.huevo))?{'Huevo':num(x.huevo)}:{}),...(d.precios.some(q=>num(q.rosado)||num(q.pardo))?{'Huevo rosado':num(x.rosado)||num(x.huevo),'Huevo pardo':num(x.pardo)||num(x.huevo)}:{}),'Cambios en el día':(x.cambios||[]).map(c=>`${c.hora} ${({vivo:'V',gallina:'G',huevo:'H',rosado:'HR',pardo:'HP'})[c.producto]||'B'} ${num(c.de).toFixed(2)}→${num(c.a).toFixed(2)}${c.cliente?' ('+(cli[c.cliente]?.nombre||'cliente')+')':''}`).join(' · ')})));
+    sh('Gastos',d.gastos.sort(byF).map(x=>({'Fecha':x.fecha,'Categoría':x.categoria||'',...(conPv?{'Producto':linD(x)==='pavo'?'Pavo':'Pollo'}:{}),'Descripción':x.descripcion||'','Monto':num(x.monto)})));
+    sh('Precios del día',d.precios.sort((a,b)=>a.id.localeCompare(b.id)).map(x=>({'Fecha':x.id,'Pollo vivo':num(x.vivo),'Beneficiado':num(x.beneficiado),'Gallina':num(x.gallina),...(d.precios.some(q=>num(q.huevo))?{'Huevo':num(x.huevo)}:{}),...(d.precios.some(q=>num(q.rosado)||num(q.pardo))?{'Huevo rosado':num(x.rosado)||num(x.huevo),'Huevo pardo':num(x.pardo)||num(x.huevo)}:{}),...(d.precios.some(q=>num(q.pavo))?{'Pavo':num(x.pavo)}:{}),'Cambios en el día':(x.cambios||[]).map(c=>`${c.hora} ${({vivo:'V',gallina:'G',huevo:'H',rosado:'HR',pardo:'HP',pavo:'P'})[c.producto]||'B'} ${num(c.de).toFixed(2)}→${num(c.a).toFixed(2)}${c.cliente?' ('+(cli[c.cliente]?.nombre||'cliente')+')':''}`).join(' · ')})));
     sh('Clientes',d.clientes.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(c=>({'Cliente':c.nombre,'Tipo':PRODC[c.tipo||'vivo']||'Pollo vivo','Teléfono':c.telefono||'','Dirección':c.direccion||'','Límite de crédito':num(c.limite),'Saldo inicial':num(c.saldoInicial),'Fecha saldo inicial':c.fechaSaldo||'','Notas':c.notas||''})));
     sh('Proveedores',d.proveedores.map(p=>({'Proveedor':p.nombre,'Marca':p.marca||'','Empresa':p.empresa||'','Teléfono':p.telefono||'','RUC':p.ruc||'','Saldo inicial':num(p.saldoInicial),'Fecha saldo inicial':p.fechaSaldo||''})));
     const out=X.write(wb,{bookType:'xlsx',type:'array'}); const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
@@ -2980,7 +3054,7 @@ function selectNeg(id){
   if(!NEGS[id])return; unsubs.forEach(u=>{try{u()}catch(_){}}); unsubs=[];
   NEG=id; try{localStorage.setItem('erp-neg',id)}catch(_){}
   COLS.forEach(c=>S[c]={}); S.config={taraJaba:6.8,taraBandeja:1.2,factorMerma:0.2,negocio:NEGS[id].nombre};aplicarNombres();
-  cliSel=null; provSel=null; iniCli=''; cobCli=''; draft.cliente=''; draft.sub=''; ultimoTicket='';
+  cliSel=null; provSel=null; iniCli=''; cobCli=''; kxL=pvL=cobL=gasL='pollo'; if(iniProd==='pavo')iniProd='';if(hoyFiltro==='pavo')hoyFiltro='';if(atTipo==='pavo')atTipo='';if(cliTipo==='pavo')cliTipo=''; draft.cliente=''; draft.sub=''; ultimoTicket='';
   $('#chooser').hidden=true;
   if(db){mode='connecting';loaded=new Set();
     const done=()=>{if(mode==='connecting'&&loaded.size>=COLS.length+1){mode='ok';$$('[data-status]').forEach(b=>b.remove())}refresh()};
@@ -2988,7 +3062,7 @@ function selectNeg(id){
       ()=>toast('Se perdió la conexión con tus datos. Recarga la página.'))));
     unsubs.push(db.collection(NP('ajustes')).doc('general').onSnapshot(s=>{const antes=prodsNeg().join()+'|'+!!S.config.gallinaSimple+hvP();if(s.exists)S.config={...S.config,...s.data()};aplicarNombres();loaded.add('ajustes');
       /* si cambian los productos del negocio, las vistas que arman botones por producto se vuelven a montar */
-      if(antes!==prodsNeg().join()+'|'+!!S.config.gallinaSimple+hvP()&&(route==='pesaje'||route==='precios'))go(route);done()},()=>{}));
+      if(antes!==prodsNeg().join()+'|'+!!S.config.gallinaSimple+hvP()&&(route==='pesaje'||route==='precios'||S.config.pavo))go(route);done()},()=>{}));
   }
   go('inicio'); refresh();
 }
