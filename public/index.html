@@ -787,7 +787,7 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null,L}={})
       d.desp.forEach(x=>{const k=x.producto+'|'+num(x.precio).toFixed(2);let g=gr.find(y=>y.k===k);if(!g)gr.push(g={k,nom:nom(x),pavo:x.producto==='pavo',precio:num(x.precio),ds:[]});g.ds.push(x)});
       gr.sort((a,b)=>a.pavo-b.pavo);
       tks.push(`<div class="tk-box"><table class="${tkc}"><tbody class="day">${head(d.fecha,[...new Set(gr.map(g=>g.nom))].join(' Y ').toUpperCase())}
-        ${gr.map(g=>`<tr class="tk-gr"><td colspan="3">${esc(g.nom)} · S/ ${N(g.precio)}</td></tr>${fila('P. Neto',N(sum(g.ds,'neto')))}${g.pavo?'':fila('Devolución',N(sum(g.ds,'dev')))}${fila('Precio',N(g.precio))}${fila('Importe',N(sum(g.ds,'importe')))}`).join('')}
+        ${gr.map(g=>`<tr class="tk-gr"><td colspan="3">${esc(g.nom)}</td></tr>${fila('P. Neto',N(sum(g.ds,'neto')))}${g.pavo?'':fila('Devolución',N(sum(g.ds,'dev')))}${fila('Precio',N(g.precio))}${fila('Importe',N(sum(g.ds,'importe')))}`).join('')}
         ${fila('Monto a Pagar',N(d.importe))}${fila('Saldo',N(s),'tk-sa')}${ac?fila('A cuenta','− '+N(ac),'tk-nl')+filaPagos(pagos):''}${fila('Saldo total',N(d.total),'tk-st')}
         ${edit?d.desp.map(x=>`<tr class="tk-act"><td colspan="3"><span class="hint">${esc(nom(x))} · ${KG(x.neto)} kg</span> <button class="xs" data-ejab="${x.id}">Editar</button> <button class="xs" data-del="despachos:${x.id}">Anular</button></td></tr>`).join(''):''}</tbody></table>${marcaAgua(230)}</div>`);
       return}
