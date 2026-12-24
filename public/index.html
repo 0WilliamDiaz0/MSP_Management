@@ -574,13 +574,17 @@ const PRODC={vivo:'Pollo vivo',beneficiado:'Beneficiado',gallina:'Gallina',huevo
    Proveedores de pavo: linea 'pavo'. Los clientes son los mismos; su saldo y su kardex van separados por cuenta ('pollo' | 'pavo').
    En las funciones de saldo y kardex, L = cuenta; sin L se suma todo (así trabajan los demás negocios). */
 const pavoOn=()=>!!S.config.pavo;
-const lineas=()=>pavoOn()?['pollo','pavo']:[undefined];
+/* S.config.cuentaUnida: el cliente tiene una sola cuenta (un saldo y un kardex) con pollo y pavo juntos;
+   proveedores, compras, gastos y ganancia siguen separados por producto */
+const ctaSep=()=>pavoOn()&&!S.config.cuentaUnida;
+const lineas=()=>ctaSep()?['pollo','pavo']:[undefined];
 const linD=x=>x&&(x.producto==='pavo'||x.linea==='pavo')?'pavo':'pollo';
 const enL=(x,L)=>!L||linD(x)===L;
 const linP=prod=>pavoOn()?(prod==='pavo'?'pavo':'pollo'):undefined;
 const pillL=L=>L?` <span class="pill ${L==='pavo'?'p-warn':'p-n'}">${L==='pavo'?'Pavo':'Pollo'}</span>`:'';
 let kxL='pollo',pvL='pollo',cobL='pollo',gasL='pollo',ganL='pavo';
-const linK=()=>pavoOn()?kxL:undefined;
+const linC=prod=>ctaSep()?linP(prod):undefined;
+const linK=()=>ctaSep()?kxL:undefined;
 /* cliente + cuenta en una sola clave: 'id' (pollo) o 'id|pavo' */
 const claveL=(cid,L)=>L==='pavo'?cid+'|pavo':cid;
 function selCli(k){const[id,l]=String(k).split('|');cliSel=id;kxL=l==='pavo'?'pavo':'pollo'}
@@ -776,6 +780,16 @@ function kardexTicket(cid,desde,hasta,{edit=true,totales=true,ticket=null,L}={})
         <tr class="tk-th"><th>${hjCfg()?'Jabas':'Huevos'}</th><th colspan="2">Peso Neto</th></tr>${gr.map(bloque).join('')}
         ${fila('Monto a Pagar',N(imp))}${ticket?'':fila('Saldo',N(s),'tk-sa')}${ac?fila('A cuenta','− '+N(ac),'tk-nl')+filaPagos(pagos):''}${ticket?'':fila('Saldo total',N(r2(s+imp-ac)),'tk-st')}
         ${edit?d.desp.map((x,i)=>`<tr class="tk-act"><td colspan="3">${d.desp.length>1?`<span class="hint">Despacho ${i+1} · ${KG(x.neto)} kg</span> `:''}<button class="xs" data-ejab="${x.id}">Editar</button> <button class="xs" data-del="despachos:${x.id}">Anular</button></td></tr>`).join(''):''}</tbody></table>${marcaAgua(230)}</div>`);
+      return}
+    /* S.config.cuentaUnida: si el mismo día llevó pollo y pavo, todo va en un solo ticket con un bloque por producto y precio */
+    if(S.config.cuentaUnida&&d.desp.some(x=>x.producto==='pavo')&&d.desp.some(x=>x.producto!=='pavo')){
+      const sum=(a,k)=>r2(a.reduce((t,x)=>t+num(x[k]),0)),gr=[],nom=x=>PROD[x.producto],ac=d.acuenta;
+      d.desp.forEach(x=>{const k=x.producto+'|'+num(x.precio).toFixed(2);let g=gr.find(y=>y.k===k);if(!g)gr.push(g={k,nom:nom(x),pavo:x.producto==='pavo',precio:num(x.precio),ds:[]});g.ds.push(x)});
+      gr.sort((a,b)=>a.pavo-b.pavo);
+      tks.push(`<div class="tk-box"><table class="${tkc}"><tbody class="day">${head(d.fecha,[...new Set(gr.map(g=>g.nom))].join(' Y ').toUpperCase())}
+        ${gr.map(g=>`<tr class="tk-gr"><td colspan="3">${esc(g.nom)} · S/ ${N(g.precio)}</td></tr>${fila('P. Neto',N(sum(g.ds,'neto')))}${g.pavo?'':fila('Devolución',N(sum(g.ds,'dev')))}${fila('Precio',N(g.precio))}${fila('Importe',N(sum(g.ds,'importe')))}`).join('')}
+        ${fila('Monto a Pagar',N(d.importe))}${fila('Saldo',N(s),'tk-sa')}${ac?fila('A cuenta','− '+N(ac),'tk-nl')+filaPagos(pagos):''}${fila('Saldo total',N(d.total),'tk-st')}
+        ${edit?d.desp.map(x=>`<tr class="tk-act"><td colspan="3"><span class="hint">${esc(nom(x))} · ${KG(x.neto)} kg</span> <button class="xs" data-ejab="${x.id}">Editar</button> <button class="xs" data-del="despachos:${x.id}">Anular</button></td></tr>`).join(''):''}</tbody></table>${marcaAgua(230)}</div>`);
       return}
     d.desp.forEach((x,i)=>{const env=num(x.envases),tu=env?num(x.tara)/env:0;
       const ps=(x.pesadas&&x.pesadas.length?x.pesadas:[{envases:x.envases,bruto:x.bruto}]).map(q=>({e:num(q.envases),b:num(q.bruto),t:q.tara!=null?r2(num(q.tara)):r2(num(q.envases)*tu)}));
@@ -1143,7 +1157,7 @@ async function reporteDiaPDF(F){
     const sm=k=>sc.reduce((a,x)=>a+x[k],0);
     seccion('Clientes del día',`${ds.length} despachos · ${ps.length} pagos · saldo final = anterior + despachado - cobrado`);
     if(sc.length)tabla(['Cliente','Neto kg','Precio','Saldo anterior','Despachado','Cobrado','Saldo final'],
-      sc.map(x=>[x.c.nombre+(x.L==='pavo'?' (PAVO)':''),x.neto?kg(x.neto):'',x.pr?n2(x.pr):'',sol(x.ant),x.dp?sol(x.dp):'',x.cb?sol(x.cb):'',sol(x.fin)]),
+      sc.map(x=>[x.c.nombre+(x.L==='pavo'?' (PAVO)':''),x.neto?kg(x.neto):'',x.pr?(S.config.cuentaUnida&&x.dd.some(d=>d.producto==='pavo')?[...new Set(x.dd.map(d=>n2(d.precio)))].join(' / '):n2(x.pr)):'',sol(x.ant),x.dp?sol(x.dp):'',x.cb?sol(x.cb):'',sol(x.fin)]),
       ['Total',kg(sm('neto')),'',sol(sm('ant')),sol(sm('dp')),sol(sm('cb')),sol(sm('fin'))],
       {0:{cellWidth:38},1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right',fontStyle:'bold'}},
       {didParseCell:d=>{if(d.section==='body'){const x=sc[d.row.index];if(!x)return;if(!x.dd.length&&d.column.index<3)d.cell.styles.textColor=MUT;
@@ -1768,7 +1782,7 @@ function totales(){
   const precio=num(draft.precio); return {nh,tara,env,aves,bruto:r2(bruto),taraT:r2(t),dev,esMerma,fm,gs,mg,merma,neto,precio,importe:r2(neto*precio)};
 }
 function calc(){const el=$('#p-read');if(!el)return;const T=totales();const c=S.clientes[draft.cliente];
-  const LC=linP(draft.producto),saldo=c?saldoCliente(c.id,LC):0; const nuevo=r2(saldo+T.importe); const lim=c?num(c.limite):0, deT=lim>0?r2((LC?saldoCliente(c.id):saldo)+T.importe):0;
+  const LC=linC(draft.producto),saldo=c?saldoCliente(c.id,LC):0; const nuevo=r2(saldo+T.importe); const lim=c?num(c.limite):0, deT=lim>0?r2((LC?saldoCliente(c.id):saldo)+T.importe):0;
   el.innerHTML=`<div><div class="lbl">Peso neto</div><div class="big">${KG(T.neto)} <span style="font-size:18px">kg</span></div></div>
    <div><div class="lbl">Importe</div><div class="big" style="font-size:32px">${S$(T.importe)}</div></div><hr>
    ${esPV()?'':draft.producto==='huevo'?`<div class="line"><span>${hjOn()?'Jabas · huevo '+(draft.subH==='pardo'?'pardo':'rosado'):'Huevos '+(draft.subH==='pardo'?'pardos':'rosados')}</span><span>${T.env||'—'}</span></div>${T.nh?`<div class="line"><span>N° de huevos</span><span>${T.nh.toLocaleString('en-US')}</span></div>`:''}`:T.gs?`<div class="line"><span>Gallinas</span><span>${T.aves||'—'}</span></div><div class="line"><span>Bruto</span><span>${KG(T.bruto)} kg</span></div>${T.merma?`<div class="line"><span>Merma (${T.aves} gallinas × ${KG(T.mg)})</span><span>+ ${KG(T.merma)} kg</span></div>`:''}`:`<div class="line"><span>Bruto</span><span>${KG(T.bruto)} kg</span></div>
@@ -1813,7 +1827,7 @@ async function guardarDespacho(){
   if(T.gs&&!T.aves){toast('Anota el número de gallinas');return}
   if(T.precio<=0){toast('Escribe el precio por kg');$('#p-precio').focus();return}
   const pes=draft.filas.filter(f=>num(f.bruto)>0).map(f=>({envases:T.gs||esPV()?0:num(f.env),aves:draft.producto==='vivo'||draft.producto==='huevo'||esPV()?0:T.gs?num(f.env):num(f.aves),bruto:num(f.bruto),...(hsOn()&&num(f.aves)?{nHuevos:num(f.aves)}:{}),...(S.config.pesajeTaraEditable&&!esPV()?{tara:r2(f.tara!=null&&String(f.tara).trim()!==''?num(f.tara):num(f.env)*T.tara)}:{})}));
-  const saldoAnt=saldoCliente(c.id,linP(draft.producto));
+  const saldoAnt=saldoCliente(c.id,linC(draft.producto));
   const d={fecha:draft.fecha,hora:hora(),ts:Date.now(),clienteId:c.id,producto:draft.producto,...(draft.producto==='beneficiado'?{sub:draft.sub||'limpio'}:{}),taraUnit:S.config.pesajeTaraEditable&&T.env?r2(T.taraT/T.env):T.tara,pesadas:pes,envases:T.gs?0:T.env,aves:T.aves,bruto:T.bruto,tara:T.taraT,dev:T.dev,...(T.esMerma?{merma:T.merma,factorMerma:T.fm}:{}),...(T.gs&&T.merma?{merma:T.merma,factorMerma:T.mg}:{}),...(draft.producto==='huevo'?{huevos:T.env,sub:draft.subH||'rosado',...(T.nh?{nHuevos:T.nh}:{})}:{}),neto:T.neto,precio:T.precio,importe:T.importe,nota:draft.nota||''};
   const btn=$('#p-save');btn.disabled=true;
   const idD=uid(),ok=await put('despachos',idD,d); btn.disabled=false; if(!ok)return;
@@ -1971,11 +1985,11 @@ function atEnviados(f){try{return new Set(JSON.parse(localStorage.getItem(atKey(
 function marcarEnviado(cid,f=atF,L=linK()){const st=atEnviados(f);st.add(claveL(cid,L));try{localStorage.setItem(atKey(f),JSON.stringify([...st]))}catch(_){}
   if(route==='clientes')renderAten($('#view'))}
 function atendidos(f,tipo){const by={};
-  list('despachos').filter(d=>d.fecha===f&&(!tipo||d.producto===tipo)).forEach(d=>{const L=linP(d.producto),k=claveL(d.clienteId,L),o=by[k]||(by[k]={k,L,cid:d.clienteId,imp:0,kg:0,ts:d.ts||0,prods:new Set()});o.imp+=num(d.importe);o.kg+=num(d.neto);o.prods.add(d.producto);o.ts=Math.min(o.ts,d.ts||0)});
+  list('despachos').filter(d=>d.fecha===f&&(!tipo||d.producto===tipo)).forEach(d=>{const L=linC(d.producto),k=claveL(d.clienteId,L),o=by[k]||(by[k]={k,L,cid:d.clienteId,imp:0,kg:0,ts:d.ts||0,prods:new Set()});o.imp+=num(d.importe);o.kg+=num(d.neto);o.prods.add(d.producto);o.ts=Math.min(o.ts,d.ts||0)});
   return Object.values(by).filter(x=>S.clientes[x.cid]).sort((a,b)=>sortName(S.clientes[a.cid],S.clientes[b.cid]))}
 /* clientes NO despachados ese día que tienen saldo pendiente */
-function noAtendidos(f,tipo){const ya=new Set(list('despachos').filter(d=>d.fecha===f&&(!tipo||d.producto===tipo)).map(d=>claveL(d.clienteId,linP(d.producto))));
-  return list('clientes').flatMap(c=>(tipo&&pavoOn()?[linP(tipo)]:lineas()).map(L=>({c,L,k:claveL(c.id,L)}))).filter(({c,k})=>!ya.has(k)&&(!tipo||mismoTipo(c,tipo))).map(({c,L,k})=>{const mv=movimientosCliente(c.id,L).filter(r=>r.fecha<=f);
+function noAtendidos(f,tipo){const ya=new Set(list('despachos').filter(d=>d.fecha===f&&(!tipo||d.producto===tipo)).map(d=>claveL(d.clienteId,linC(d.producto))));
+  return list('clientes').flatMap(c=>(tipo&&ctaSep()?[linP(tipo)]:lineas()).map(L=>({c,L,k:claveL(c.id,L)}))).filter(({c,k})=>!ya.has(k)&&(!tipo||mismoTipo(c,tipo))).map(({c,L,k})=>{const mv=movimientosCliente(c.id,L).filter(r=>r.fecha<=f);
     const ud=list('despachos').filter(d=>d.clienteId===c.id&&enL(d,L)&&d.fecha<f).map(d=>d.fecha).sort().pop()||'';
     return {k,L,cid:c.id,sal:mv.length?mv[mv.length-1].saldo:0,ult:mv.length?mv[mv.length-1].fecha:f,ud,tipo:L==='pavo'?'pavo':c.tipo||'vivo'}}).filter(x=>x.sal>0.004).sort((a,b)=>sortName(S.clientes[a.cid],S.clientes[b.cid]))}
 const listaAt=()=>atModo==='no'?noAtendidos(atF,atTipo):atendidos(atF,atTipo);
@@ -2084,7 +2098,7 @@ async function descargar2(nombre,blob){
 function kardexTexto(cid,desde,hasta){
   const c=S.clientes[cid]; const ds=diasKardex(cid,linK()).filter(d=>inRange(d.fecha,desde,hasta)); const L=[`*${c.nombre.toUpperCase()}*`,`Estado de cuenta · ${S.config.negocio||'MSP Management'}`,''];
   ds.forEach(d=>{L.push(`*${fechaLarga(d.fecha)}*`);
-    d.desp.forEach(x=>{L.push(`${PRODN(x)} · ${x.envases} ${ENV[x.producto]}s`);L.push(`Pesos: ${(x.pesadas||[]).map(p=>+num(p.bruto).toFixed(2)).join(' + ')}`);
+    d.desp.forEach(x=>{if(x.producto==='pavo'){L.push('Pavo',`Neto ${+num(x.neto).toFixed(2)} kg`,`Precio ${S$(x.precio)} → ${S$(x.importe)}`);return}L.push(`${PRODN(x)} · ${x.envases} ${ENV[x.producto]}s`);L.push(`Pesos: ${(x.pesadas||[]).map(p=>+num(p.bruto).toFixed(2)).join(' + ')}`);
       L.push(`Bruto ${+num(x.bruto).toFixed(2)} − Tara ${+num(x.tara).toFixed(2)}${num(x.dev)?` − Dev ${+num(x.dev).toFixed(2)}`:''} = Neto ${+num(x.neto).toFixed(2)} kg`);L.push(`Precio ${S$(x.precio)} → ${S$(x.importe)}`)});
     if(d.inicial)L.push(`(Saldo inicial: ${S$(d.inicial)})`);
     L.push(`Saldo anterior: ${S$(d.anterior)}`,...(S.config.ocultarSubtotal?[]:[`Sub total del día: ${S$(d.subtotal)}`]));
@@ -2169,7 +2183,7 @@ V.clientes={
           <div class="kpi"><h3>Saldo actual${LK?' de '+LK:''}</h3><div class="v ${s>0?'debe':'haber'}">${S$(s)}</div><div class="n">${s>0?'Te debe':'Sin deuda'}</div></div>
           <div class="kpi"><h3>Deuda más antigua</h3><div class="v">${a.dias===null?'—':a.dias+' días'}</div><div class="n">${agePill(a.dias)}</div></div>
           <div class="kpi"><h3>Límite de crédito</h3><div class="v">${lim?S$(lim):'Sin límite'}</div><div class="n">${lim?`Disponible ${S$(Math.max(0,lim-sT))}`:'No se controla'}</div></div>
-          <div class="kpi"><h3>Su precio hoy</h3><div class="v" style="font-size:22px">${prodsPr().filter(k=>!LK||linP(k)===LK).map(k=>PRODC[k]+' '+precioCliente(c.id,k).toFixed(2)).join(' · ')}</div><div class="n">Diferencial ${(LK==='pavo'?['pavo']:hvP()?TIPOS_HV:['vivo','beneficiado']).map(k=>fmtDif(difCli(c,k))).join(' / ')} sobre el base</div></div>
+          <div class="kpi"><h3>Su precio hoy</h3><div class="v" style="font-size:22px">${prodsPr().filter(k=>!LK||linP(k)===LK).map(k=>PRODC[k]+' '+precioCliente(c.id,k).toFixed(2)).join(' · ')}</div><div class="n">Diferencial ${(LK==='pavo'?['pavo']:hvP()?TIPOS_HV:S.config.cuentaUnida?prodsPr():['vivo','beneficiado']).map(k=>fmtDif(difCli(c,k))).join(' / ')} sobre el base</div></div>
         </div>`;
       $('#c-kx',body).innerHTML=kardexPlanilla(c.id,kx.desde,kx.hasta,{L:LK});
       {const dd=diasKardex(c.id,LK).filter(d=>inRange(d.fecha,kx.desde,kx.hasta)&&d.desp.length);const pb=$('#c-pdf',body);
@@ -2185,7 +2199,7 @@ V.clientes={
         $('#c-tipo',body).onclick=e=>{const b=e.target.closest('[data-ct]');if(!b)return;cliTipo=b.dataset.ct;$$('#c-tipo button',body).forEach(x=>x.classList.toggle('on',x===b));V.clientes.refresh(el)};
         $('#c-q',body).value=cliQ;$('#c-q',body).oninput=e=>{cliQ=e.target.value;V.clientes.refresh(el)}}
       const q=cliQ.toLowerCase(); const cs=list('clientes').filter(c=>(!cliTipo||mismoTipo(c,cliTipo))&&(!q||[c.nombre,c.telefono,c.direccion].join(' ').toLowerCase().includes(q))).sort(sortName);
-      $('#c-list',body).innerHTML=cs.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Atraso</th><th class="n">Límite</th><th class="n">Saldo inicial</th>${pavoOn()?'<th class="n">Saldo pollo</th><th class="n">Saldo pavo</th>':'<th class="n">Saldo</th>'}</tr></thead><tbody>${cs.map(c=>{const s=saldoCliente(c.id),a=antiguedad(c.id),lim=num(c.limite);
+      $('#c-list',body).innerHTML=cs.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Atraso</th><th class="n">Límite</th><th class="n">Saldo inicial</th>${ctaSep()?'<th class="n">Saldo pollo</th><th class="n">Saldo pavo</th>':'<th class="n">Saldo</th>'}</tr></thead><tbody>${cs.map(c=>{const s=saldoCliente(c.id),a=antiguedad(c.id),lim=num(c.limite);
         return `<tr class="click" data-cli="${c.id}"><td><b>${esc(c.nombre)}</b>${c.tipo?` <span class="pill ${c.tipo==='vivo'?'p-n':'p-warn'}">${c.tipo==='vivo'?'Vivo':c.tipo==='gallina'?'Gallina':c.tipo==='huevo'?'Huevo':S.config.nombreBenef||'Benef.'}</span>`:''}${ej(c)}${lim&&s>lim?' <span class="pill p-bad">sobre límite</span>':''}</td><td class="mono">${esc(c.telefono||'')}</td><td>${s>0.004?agePill(a.dias):'<span class="pill p-ok">Al día</span>'}</td><td class="n">${lim?S$(lim):'—'}</td><td class="n">${num(c.saldoInicial)?`<button class="sm ghost mono" data-si="${c.id}" title="Cambiar saldo inicial">${S$(c.saldoInicial)} <span class="hint">${fdate(c.fechaSaldo)}</span></button>`:`<button class="sm" data-si="${c.id}">+ Agregar</button>`}</td>${lineas().map(L=>{const v=L?saldoCliente(c.id,L):s;return `<td class="n ${v>0.004?'debe':''}"${L?` data-cli="${claveL(c.id,L)}"`:''}>${S$(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`
         :`<div class="empty">${list('clientes').length?'Ningún cliente coincide con la búsqueda.':'Aún no tienes clientes. Pulsa <b>+ Nuevo cliente</b> y registra su saldo anterior para empezar su kardex.'}</div>`;
     }
@@ -2237,7 +2251,7 @@ V.cobranzas={
     <div class="grid g2">
       <form class="panel" id="cb-form" autocomplete="off"><h2>Registrar pago de cliente</h2>
         <label class="f">Cliente<select name="cli" id="cb-cli"></select></label>
-        ${pavoOn()?`<div class="f">El pago es de la cuenta de${segL('cb-ln',cobL)}</div>`:''}
+        ${ctaSep()?`<div class="f">El pago es de la cuenta de${segL('cb-ln',cobL)}</div>`:''}
         <div class="hint" id="cb-saldo"></div>
         <div class="row"><label class="f">Monto S/<input class="num" name="monto" id="cb-monto" inputmode="decimal" required></label><label class="f">Fecha<input type="date" name="fecha" id="cb-fecha"></label></div>
         <div class="row"><label class="f">Medio<select name="medio" id="cb-medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></label><label class="f">N° operación / nota<input name="ref" id="cb-ref"></label></div>
@@ -2250,14 +2264,14 @@ V.cobranzas={
     makeCombo(f.cli); const pintaL=()=>$$('#cb-ln button',el).forEach(b=>b.classList.toggle('on',b.dataset.ln===cobL));
     if($('#cb-ln',el))$('#cb-ln',el).onclick=e=>{const b=e.target.closest('[data-ln]');if(!b)return;cobL=b.dataset.ln;pintaL();saldoInfo()};
     /* al elegir el cliente se marca la cuenta que debe; si debe en las dos, pollo */
-    f.cli.onchange=()=>{cobCli=f.cli.value;if(pavoOn()&&S.clientes[cobCli]){cobL=saldoCliente(cobCli,'pollo')<=0.004&&saldoCliente(cobCli,'pavo')>0.004?'pavo':'pollo';pintaL()}saldoInfo()};
+    f.cli.onchange=()=>{cobCli=f.cli.value;if(ctaSep()&&S.clientes[cobCli]){cobL=saldoCliente(cobCli,'pollo')<=0.004&&saldoCliente(cobCli,'pavo')>0.004?'pavo':'pollo';pintaL()}saldoInfo()};
     f.onsubmit=async e=>{e.preventDefault();const c=S.clientes[f.cli.value];const m=r2(num(f.monto.value));
       if(!c){toast('Elige el cliente que paga');return} if(m<=0){toast('Escribe el monto del pago');return}
-      if(await put('pagos',uid(),{clienteId:c.id,monto:m,fecha:f.fecha.value||today(),medio:f.medio.value,ref:f.ref.value.trim(),ts:Date.now(),...(pavoOn()&&cobL==='pavo'?{linea:'pavo'}:{}),...(S.config.pagosUsuario&&SES?{por:SES.u}:{})})){toast(`Pago de ${S$(m)} registrado a ${c.nombre}${pavoOn()?' en su cuenta de '+cobL:''}`);f.monto.value='';f.ref.value=''}};
+      if(await put('pagos',uid(),{clienteId:c.id,monto:m,fecha:f.fecha.value||today(),medio:f.medio.value,ref:f.ref.value.trim(),ts:Date.now(),...(ctaSep()&&cobL==='pavo'?{linea:'pavo'}:{}),...(S.config.pagosUsuario&&SES?{por:SES.u}:{})})){toast(`Pago de ${S$(m)} registrado a ${c.nombre}${ctaSep()?' en su cuenta de '+cobL:''}`);f.monto.value='';f.ref.value=''}};
     el.addEventListener('click',e=>{const t=e.target.closest('[data-cli]');if(t)go('clientes',t.dataset.cli);
       if(e.target.closest('#cb-csv')){const r=cartera();descargar(`cartera-${today()}.csv`,csv([['Cliente','Teléfono','0-7 días','8-15 días','16-30 días','Más de 30','Saldo','Días deuda más antigua'],...r.map(x=>[x.c.nombre+(x.L==='pavo'?' (PAVO)':''),x.c.telefono||'',x.a.a7.toFixed(2),x.a.a15.toFixed(2),x.a.a30.toFixed(2),x.a.mas.toFixed(2),x.s.toFixed(2),x.a.dias??''])]))}});
     bindDel(el);
-    function saldoInfo(){const c=S.clientes[f.cli.value];$('#cb-saldo',el).innerHTML=!c?'':pavoOn()?`Saldo de ${esc(c.nombre)}: ${lineas().map(L=>{const v=saldoCliente(c.id,L);return `${L} <b class="${v>0.004?'debe':'haber'}">${v<-0.004?'a favor '+S$(-v):S$(v)}</b>`}).join(' · ')}`:`Saldo actual de ${esc(c.nombre)}: <b class="debe">${S$(saldoCliente(c.id))}</b>`}
+    function saldoInfo(){const c=S.clientes[f.cli.value];$('#cb-saldo',el).innerHTML=!c?'':ctaSep()?`Saldo de ${esc(c.nombre)}: ${lineas().map(L=>{const v=saldoCliente(c.id,L);return `${L} <b class="${v>0.004?'debe':'haber'}">${v<-0.004?'a favor '+S$(-v):S$(v)}</b>`}).join(' · ')}`:`Saldo actual de ${esc(c.nombre)}: <b class="debe">${S$(saldoCliente(c.id))}</b>`}
     this.saldoInfo=saldoInfo;
   },
   refresh(el){
@@ -2276,7 +2290,7 @@ V.cobranzas={
     $('#cb-hoy-t',el).textContent=WD===today()?'Pagos recibidos hoy':'Pagos recibidos el '+fdate(WD);
     const ph=list('pagos').filter(p=>p.fecha===WD).sort((a,b)=>(b.ts||0)-(a.ts||0));
     /* S.config.pagosUsuario: quién registró cada pago (campo por) y a qué hora */
-    const pu=!!S.config.pagosUsuario;$('#cb-hoy',el).innerHTML=ph.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Medio</th>${pu?'<th>Registrado por</th>':''}<th class="n">Monto</th><th></th></tr></thead><tbody>${ph.map(p=>`<tr><td>${esc(S.clientes[p.clienteId]?.nombre||'—')}${pavoOn()?pillL(linD(p)):''}${ej(p)}</td><td>${esc(p.medio)}${p.ref?` <span class="hint">${esc(p.ref)}</span>`:''}</td>${pu?`<td>${p.por?`<b>${esc(String(p.por).toUpperCase())}</b>`:'<span class="hint">Sin dato</span>'}${p.ts?`<div class="hint">${horaTs(p.ts)}</div>`:''}</td>`:''}<td class="n haber">${S$(p.monto)}</td><td><button class="dan sm" data-del="pagos:${p.id}">Anular</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="${pu?3:2}">Total</td><td class="n">${S$(ph.reduce((a,p)=>a+num(p.monto),0))}</td><td></td></tr></tfoot></table></div>`:'<div class="empty">Aún no registras pagos hoy.</div>';
+    const pu=!!S.config.pagosUsuario;$('#cb-hoy',el).innerHTML=ph.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Medio</th>${pu?'<th>Registrado por</th>':''}<th class="n">Monto</th><th></th></tr></thead><tbody>${ph.map(p=>`<tr><td>${esc(S.clientes[p.clienteId]?.nombre||'—')}${ctaSep()?pillL(linD(p)):''}${ej(p)}</td><td>${esc(p.medio)}${p.ref?` <span class="hint">${esc(p.ref)}</span>`:''}</td>${pu?`<td>${p.por?`<b>${esc(String(p.por).toUpperCase())}</b>`:'<span class="hint">Sin dato</span>'}${p.ts?`<div class="hint">${horaTs(p.ts)}</div>`:''}</td>`:''}<td class="n haber">${S$(p.monto)}</td><td><button class="dan sm" data-del="pagos:${p.id}">Anular</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="${pu?3:2}">Total</td><td class="n">${S$(ph.reduce((a,p)=>a+num(p.monto),0))}</td><td></td></tr></tfoot></table></div>`:'<div class="empty">Aún no registras pagos hoy.</div>';
   }
 };
 function cartera(){return list('clientes').flatMap(c=>lineas().map(L=>({c,L,s:saldoAl(c.id,WD,L),a:antiguedad(c.id,WD,L)}))).filter(x=>x.s>0.004).sort((a,b)=>(b.a.dias??-1)-(a.a.dias??-1)||b.s-a.s)}
